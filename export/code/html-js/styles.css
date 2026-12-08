@@ -1,0 +1,31 @@
+/* RomitX portfolio — global styles */
+:root{--bg:#060B1C;--bg2:#0D1733;--bg3:#18264A;--ink:#EDF2FA;--mute:#93A3BE;--line:rgba(237,242,250,.11);--acc:#E0703F;--accInk:#0A1630;--ok:#4ADE9A;--glow:rgba(224,112,63,.15);--rocket:#EDF2FA;--rocketDark:#13223F;--glass:rgba(16,32,63,.62)}
+:root[data-theme=light]{--bg:#DCE8F4;--bg2:#F6F8FB;--bg3:#DAE3EC;--ink:#0B1426;--mute:#53607A;--line:rgba(11,20,38,.1);--acc:#C9531E;--accInk:#FFFFFF;--ok:#1E8A55;--glow:rgba(201,83,30,.14);--rocket:#FFFFFF;--rocketDark:#0B1426;--glass:rgba(246,248,251,.72)}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Archivo',sans-serif;-webkit-font-smoothing:antialiased;transition:background .4s}
+a{color:var(--acc);text-decoration:none}a:hover{color:var(--ink)}
+::selection{background:var(--acc);color:var(--accInk)}
+@keyframes blink{50%{opacity:0}}
+@keyframes ping{0%{transform:scale(1);opacity:.7}100%{transform:scale(2.6);opacity:0}}
+@keyframes vtReveal{from{clip-path:circle(0 at var(--tx) var(--ty))}to{clip-path:circle(150vmax at var(--tx) var(--ty))}}
+::view-transition-old(root){animation:none}
+::view-transition-new(root){animation:vtReveal .8s cubic-bezier(.7,0,.2,1)}
+
+/* hover / focus states */
+.rx-1:hover{transform:translateY(-2px) !important}
+.rx-2:hover{border-color:var(--acc) !important;color:var(--acc) !important}
+.rx-3:hover{background:var(--acc) !important;color:var(--accInk) !important;border-color:var(--acc) !important}
+.rx-4:hover{border-color:var(--acc) !important;color:var(--acc) !important}
+.rx-5:hover{background:var(--acc) !important;color:var(--accInk) !important;border-color:var(--acc) !important}
+.rx-6:hover{background:var(--bg3) !important}
+.rx-7:hover{border-color:var(--acc) !important;transform:translateY(-4px) !important}
+.rx-8:hover{border-color:var(--acc) !important;transform:translateY(-4px) !important}
+.rx-9:hover{background:var(--glass) !important;padding-left:22px !important;color:var(--ink) !important}
+.rx-10:hover{border-color:var(--acc) !important;transform:translateY(-6px) !important;box-shadow:0 40px 70px -40px var(--acc) !important}
+.rx-11:hover{border-color:var(--acc) !important;transform:translateY(-4px) !important;color:var(--ink) !important}
+.rx-12:hover{background:var(--bg3) !important}
+.rx-13:focus{border-color:var(--acc) !important;box-shadow:0 0 0 3px var(--glow) !important}
+.rx-14:focus{border-color:var(--acc) !important;box-shadow:0 0 0 3px var(--glow) !important}
+.rx-15:focus{border-color:var(--acc) !important;box-shadow:0 0 0 3px var(--glow) !important}
+.rx-16:focus{border-color:var(--acc) !important;box-shadow:0 0 0 3px var(--glow) !important}
+.rx-17:hover{transform:translateY(-2px) !important}
+.rx-18:hover{background:var(--bg3) !important;color:var(--ink) !important}

@@ -1,18 +1,44 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/fevicon.png" />
-    <link rel="shortcut icon" type="image/png" href="/fevicon.png" />
-    <link rel="apple-touch-icon" href="/fevicon.png" />
+    <!-- Icons come from the RomitX brand kit in public/svg and public/png.
+         SVG first for sharpness; the PNGs are the fallback for browsers that
+         won't take an SVG favicon, and for iOS home screens. -->
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/png/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="icon" href="/png/favicon-16.png" sizes="16x16" type="image/png" />
+    <link rel="apple-touch-icon" href="/png/apple-touch-icon-180.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Romit Kumar Pal – Software Development Engineer & Full Stack AI Engineer. Building real-time voice AI & LLM-powered systems." />
     <meta name="author" content="Romit Kumar Pal" />
+    <meta name="theme-color" content="#060B1C" />
+    <meta property="og:title" content="Romit Kumar Pal | Software Development Engineer" />
+    <meta property="og:description" content="Building real-time voice AI & LLM-powered systems." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://romitx.online/" />
+    <meta property="og:image" content="https://romitx.online/png/lockup-on-dark.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://romitx.online/png/lockup-on-dark.png" />
     <title>Romit Kumar Pal | Software Development Engineer</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.15.1/devicon.min.css" />
+    <script>
+      // Dark is the default on a first visit: <html> already ships with class
+      // "dark", so this only needs to strip it when the visitor has chosen
+      // light before. Running here, before first paint, is what stops the
+      // light theme flashing for a frame while React boots.
+      try {
+        if (localStorage.getItem('theme') === 'light') {
+          document.documentElement.classList.remove('dark');
+          var m = document.querySelector('meta[name=theme-color]');
+          if (m) m.setAttribute('content', '#DCE8F4');
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

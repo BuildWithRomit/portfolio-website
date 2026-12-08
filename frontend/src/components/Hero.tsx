@@ -1,258 +1,199 @@
-import { useEffect, useState } from 'react'
-import { motion } from 'framer-motion'
-import { ArrowDown, Mail, FileText } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { GithubIcon, LinkedinIcon } from '@/components/icons'
-import { stats, socials, contactEmail, resumeUrl } from '@/data/portfolio'
-import profilePhoto from '@/assets/profile.jpeg'
+import { socials, contactEmail, resumeUrl } from '@/data/portfolio'
+import { useFrame, useScene } from '@/scene/context'
+import { scrollToId } from '@/lib/sections'
+import planetPhoto from '@/assets/romit.png'
 
 const ROLES = [
-  'Full Stack AI Engineer',
   'Voice AI Architect',
-  'Backend Engineer',
-  'LLM Systems Builder',
+  'Full Stack AI Engineer',
+  'Software Development Engineer',
+  'Real-time LLM systems',
 ]
 
-function SocialIcon({ icon }: { icon: string }) {
-  if (icon === 'github')   return <GithubIcon size={17} />
-  if (icon === 'linkedin') return <LinkedinIcon size={17} />
-  return (
-    <svg width={17} height={17} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-      <polyline points="16 18 22 12 16 6" /><polyline points="8 6 2 12 8 18" />
-    </svg>
-  )
+/** Per satellite: [radiusX ratio, radiusY ratio, orbit tilt in degrees, angular speed]. */
+const ORBITS: ReadonlyArray<readonly [number, number, number, number]> = [
+  [0.48, 0.24, -12, 0.0006],
+  [0.36, 0.40, 18, -0.0004],
+  [0.48, 0.24, -12, 0.0006],
+]
+
+function SocialGlyph({ icon }: { icon: string }) {
+  if (icon === 'github') return <GithubIcon size={19} />
+  if (icon === 'linkedin') return <LinkedinIcon size={19} />
+  return <span className="mono" style={{ fontSize: 12, fontWeight: 700 }}>&lt;/&gt;</span>
 }
 
 export default function Hero() {
-  const [idx, setIdx]       = useState(0)
-  const [text, setText]     = useState('')
-  const [typing, setTyping] = useState(true)
+  const [typed, setTyped] = useState('')
+  const orbitRef = useRef<HTMLDivElement>(null)
+  const satsRef = useRef<HTMLDivElement>(null)
+  // Tapping the orbit kicks the satellites into a faster sweep that decays.
+  const boost = useRef(0)
+  const { burst, puff } = useScene()
 
+  // Typed roles. The cursor state lives in the closure, not in React state, so
+  // the interval is created once and never restarts mid-word.
   useEffect(() => {
-    const target = ROLES[idx]
-    let t: ReturnType<typeof setTimeout>
-    if (typing) {
-      if (text.length < target.length) {
-        t = setTimeout(() => setText(target.slice(0, text.length + 1)), 60)
+    let role = 0
+    let chars = 0
+    let deleting = false
+    const id = setInterval(() => {
+      const word = ROLES[role]
+      if (!deleting) {
+        chars++
+        // Overshoot the length to hold the finished word on screen for a beat.
+        if (chars > word.length + 14) deleting = true
       } else {
-        t = setTimeout(() => setTyping(false), 2000)
+        chars -= 2
+        if (chars <= 0) {
+          chars = 0
+          deleting = false
+          role = (role + 1) % ROLES.length
+        }
       }
-    } else {
-      if (text.length > 0) {
-        t = setTimeout(() => setText(text.slice(0, -1)), 35)
-      } else {
-        setIdx((i) => (i + 1) % ROLES.length)
-        setTyping(true)
+      setTyped(word.slice(0, Math.min(chars, word.length)))
+    }, 60)
+    return () => clearInterval(id)
+  }, [])
+
+  useFrame(({ t }) => {
+    const orbit = orbitRef.current
+    const sats = satsRef.current
+    if (!orbit || !sats) return
+
+    boost.current *= 0.97
+    const w = orbit.clientWidth
+    const h = orbit.clientHeight
+
+    for (let i = 0; i < sats.children.length; i++) {
+      const [rx, ry, tilt, baseSpeed] = ORBITS[i]
+      // Only the two satellites sharing the outer orbit respond to a tap.
+      const speed = i === 1 ? baseSpeed : baseSpeed + boost.current * 0.01
+      const ang = t * speed + i * 2.1
+      const rad = (tilt * Math.PI) / 180
+      const ex = Math.cos(ang) * w * rx
+      const ey = Math.sin(ang) * h * ry
+      const x = w / 2 + ex * Math.cos(rad) - ey * Math.sin(rad)
+      const y = h / 2 + ex * Math.sin(rad) + ey * Math.cos(rad)
+
+      const el = sats.children[i] as HTMLElement
+      // A positive sine puts the satellite on the near half of the orbit.
+      const front = Math.sin(ang) > 0
+      el.style.left = `${x}px`
+      el.style.top = `${y - 6}px`
+      el.style.zIndex = front ? '4' : '0'
+      el.style.opacity = front ? '1' : '0.4'
+
+      if (i === 0) {
+        // Aim the rocket along its velocity vector and trail exhaust behind it.
+        const tx = -Math.sin(ang) * w * rx * Math.sign(speed)
+        const ty = Math.cos(ang) * h * ry * Math.sign(speed)
+        const vx = tx * Math.cos(rad) - ty * Math.sin(rad)
+        const vy = tx * Math.sin(rad) + ty * Math.cos(rad)
+        const m = Math.hypot(vx, vy) || 1
+        el.style.top = `${y}px`
+        el.style.transform =
+          `translate(-50%,-50%) rotate(${(Math.atan2(vy, vx) * 180) / Math.PI + 90}deg) scale(${front ? 1 : 0.75})`
+        if (front && Math.random() < 0.7) {
+          const box = sats.getBoundingClientRect()
+          puff({
+            x: box.left + x - (vx / m) * 16,
+            y: box.top + y - (vy / m) * 16,
+            vx: (-vx / m) * 0.4,
+            vy: (-vy / m) * 0.4,
+            r: 2.5, g: 0.18, max: 55, a: 0.35,
+          })
+        }
       }
     }
-    return () => clearTimeout(t)
-  }, [text, typing, idx])
+  })
+
+  const kick = (e: React.MouseEvent) => {
+    e.stopPropagation()
+    boost.current = 1
+    burst(e.clientX, e.clientY, 1.4)
+  }
 
   return (
     <section
-      id="hero"
-      className="relative min-h-screen w-full flex flex-col items-center justify-center px-4 sm:px-8 lg:px-16 pt-24 pb-16"
-      style={{ background: 'var(--bg)' }}
+      id="top"
+      className="flex flex-col items-center justify-center text-center"
+      style={{
+        position: 'relative', zIndex: 1, maxWidth: 1240, margin: '0 auto',
+        padding: '48px 24px 40px', minHeight: 'calc(100vh - 140px)', boxSizing: 'border-box',
+      }}
     >
-      {/* Grid lines background decoration */}
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          backgroundImage: 'linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px)',
-          backgroundSize: '80px 80px',
-          opacity: 0.4,
-          maskImage: 'radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%)',
-          WebkitMaskImage: 'radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%)',
-        }}
-      />
+      {/* Orbital system — the photo is the planet */}
+      <div ref={orbitRef} className="orbit" onClick={kick} title="Tap to boost">
+        <svg viewBox="0 0 560 300" style={{ zIndex: 1 }} aria-hidden="true">
+          <ellipse cx="280" cy="150" rx="270" ry="70" fill="none" stroke="var(--line)" strokeWidth="1.2" transform="rotate(-12 280 150)" />
+          <ellipse cx="280" cy="150" rx="200" ry="120" fill="none" stroke="var(--line)" strokeWidth="1" strokeDasharray="3 6" transform="rotate(18 280 150)" />
+        </svg>
 
-      <div className="max-w-6xl mx-auto w-full relative flex flex-col items-center gap-4 sm:gap-6 text-center">
+        <div className="planet">
+          <img src={planetPhoto} alt="Romit Kumar Pal" width={190} height={190} />
+          <div className="shade" />
+          <div className="atmo" />
+        </div>
 
-        {/* Eyebrow */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="flex items-center gap-3"
-        >
-          <motion.span
-            className="h-px"
-            style={{ background: 'var(--accent)' }}
-            initial={{ width: 0 }}
-            animate={{ width: 32 }}
-            transition={{ duration: 0.6, delay: 0.3 }}
-          />
-          <span
-            className="text-xs font-bold tracking-[0.18em] uppercase"
-            style={{ color: 'var(--accent)', fontFamily: "'JetBrains Mono', monospace" }}
-          >
-            Software Dev Engineer
+        {/* The near half of the outer orbit, redrawn over the planet so the ring
+            reads as passing in front of it. */}
+        <svg viewBox="0 0 560 300" style={{ zIndex: 3, pointerEvents: 'none' }} aria-hidden="true">
+          <defs>
+            <clipPath id="orbit-front-half">
+              <rect x="0" y="150" width="560" height="200" />
+            </clipPath>
+          </defs>
+          <g transform="rotate(-12 280 150)">
+            <ellipse cx="280" cy="150" rx="270" ry="70" fill="none" stroke="var(--ink)" strokeOpacity="0.28" strokeWidth="1.2" clipPath="url(#orbit-front-half)" />
+          </g>
+        </svg>
+
+        <div ref={satsRef} className="sats" aria-hidden="true">
+          <span className="rocket">
+            <svg viewBox="0 0 16 34" style={{ width: '100%', height: '100%', overflow: 'visible' }}>
+              <path d="M8 0 C12 4 12.5 9 12.5 13 L12.5 26 L3.5 26 L3.5 13 C3.5 9 4 4 8 0Z" fill="var(--ink)" />
+              <rect x="3.5" y="11" width="9" height="2.5" fill="var(--acc)" />
+              <path d="M3.5 20 L0 28 L3.5 26Z M12.5 20 L16 28 L12.5 26Z" fill="var(--ink)" />
+              <path d="M5 26 L11 26 L8 34Z" fill="#FFB36B" />
+            </svg>
           </span>
-          <motion.span
-            className="h-px"
-            style={{ background: 'var(--accent)' }}
-            initial={{ width: 0 }}
-            animate={{ width: 32 }}
-            transition={{ duration: 0.6, delay: 0.3 }}
-          />
-        </motion.div>
-
-        {/* Circle photo */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.88 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.1, duration: 0.7, ease: [0.25, 0, 0, 1] }}
-        >
-          <div
-            style={{
-              width: 'clamp(160px, 55vw, 240px)',
-              aspectRatio: '1/1',
-              borderRadius: '9999px',
-              overflow: 'hidden',
-              border: '2px solid var(--border)',
-              backgroundImage: `url(${profilePhoto})`,
-              backgroundSize: '150%',
-              backgroundPosition: 'center 5%',
-              backgroundRepeat: 'no-repeat',
-            }}
-          />
-        </motion.div>
-
-        {/* Name */}
-        <motion.h1
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2, duration: 0.6 }}
-          className="font-black leading-none tracking-tight"
-          style={{ fontSize: 'clamp(2rem, 8vw, 5rem)', color: 'var(--text)', letterSpacing: '-0.03em' }}
-        >
-          Romit{' '}
-          <span style={{ color: 'var(--accent)' }}>Pal</span>
-        </motion.h1>
-
-        {/* Typing role */}
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3, duration: 0.5 }}
-          className="flex items-center justify-center gap-2 min-h-[1.5rem]"
-          style={{ fontFamily: "'JetBrains Mono', monospace" }}
-        >
-          <span style={{ color: 'var(--accent)', fontSize: '0.85rem' }}>▸</span>
-          <span style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>{text}</span>
-          <span
-            className="inline-block w-0.5 h-4"
-            style={{ background: 'var(--accent)', animation: 'blink 1s step-end infinite' }}
-          />
-        </motion.div>
-
-        {/* Social row */}
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4, duration: 0.5 }}
-          className="flex items-center justify-center gap-2"
-        >
-          {socials.map((s) => (
-            <motion.a
-              key={s.label}
-              href={s.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={s.label}
-              className="w-9 h-9 flex items-center justify-center rounded-lg border transition-all duration-200"
-              style={{ borderColor: 'var(--border)', color: 'var(--text-muted)', background: 'var(--bg-card)' }}
-              whileHover={{ scale: 1.05 }}
-              transition={{ type: 'spring', stiffness: 300 }}
-              onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--accent)'; e.currentTarget.style.borderColor = 'rgba(200,96,42,0.4)'; }}
-              onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--text-muted)'; e.currentTarget.style.borderColor = 'var(--border)'; }}
-            >
-              <SocialIcon icon={s.icon} />
-            </motion.a>
-          ))}
-          <motion.a
-            href={`mailto:${contactEmail}`}
-            aria-label="Email"
-            className="w-9 h-9 flex items-center justify-center rounded-lg border transition-all duration-200"
-            style={{ borderColor: 'var(--border)', color: 'var(--text-muted)', background: 'var(--bg-card)' }}
-            whileHover={{ scale: 1.05 }}
-            transition={{ type: 'spring', stiffness: 300 }}
-            onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--accent)'; e.currentTarget.style.borderColor = 'rgba(200,96,42,0.4)'; }}
-            onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--text-muted)'; e.currentTarget.style.borderColor = 'var(--border)'; }}
-          >
-            <Mail size={17} />
-          </motion.a>
-        </motion.div>
-
-        {/* CTAs */}
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.5, duration: 0.5 }}
-          className="flex flex-wrap justify-center gap-3"
-        >
-          <button
-            onClick={() => document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' })}
-            className="btn-primary"
-          >
-            View Projects
-          </button>
-          <button
-            onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
-            className="btn-outline"
-          >
-            Contact Me
-          </button>
-          <a
-            href={resumeUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-outline"
-          >
-            <FileText size={15} />
-            Resume
-          </a>
-        </motion.div>
-
-        {/* Stats */}
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.6, duration: 0.5 }}
-          className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6 pt-6 w-full border-t"
-          style={{ borderColor: 'var(--border)' }}
-        >
-          {stats.map((s, i) => (
-            <motion.div
-              key={s.label}
-              className="flex flex-col items-center gap-0.5"
-              initial={{ scale: 0.85, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ delay: 0.7 + i * 0.08, type: 'spring', stiffness: 260 }}
-            >
-              <span className="text-xl font-extrabold tracking-tight" style={{ color: 'var(--accent)', letterSpacing: '-0.03em' }}>
-                {s.value}
-              </span>
-              <span className="text-xs leading-tight text-center" style={{ color: 'var(--text-faint)' }}>
-                {s.label}
-              </span>
-            </motion.div>
-          ))}
-        </motion.div>
+          <span><span className="dot" />LLM</span>
+          <span><span className="dot" />VOICE</span>
+        </div>
       </div>
 
-      {/* Scroll indicator */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1, duration: 0.5 }}
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 hidden lg:flex flex-col items-center gap-1"
-        style={{ color: 'var(--text-faint)' }}
-      >
-        <ArrowDown size={14} className="animate-bounce" />
-        <span className="text-xs tracking-widest uppercase" style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: '0.6rem' }}>Scroll</span>
-      </motion.div>
+      <div className="mono" style={{ marginTop: 30, fontSize: 11, fontWeight: 500, letterSpacing: '0.24em', color: 'var(--acc)' }}>
+        MISSION RX-01 · SOFTWARE DEV ENGINEER
+      </div>
 
-      <style>{`@keyframes blink { 0%,49%{opacity:1} 50%,100%{opacity:0} }`}</style>
+      <h1 className="display" style={{ fontSize: 'clamp(52px,10vw,150px)', margin: '18px 0 0', lineHeight: 0.88 }}>
+        Romit Pal<span style={{ color: 'var(--acc)' }}>.</span>
+      </h1>
+
+      <div
+        className="mono flex items-center"
+        style={{ marginTop: 22, fontSize: 'clamp(13px,3.2vw,17px)', gap: 10, minHeight: 26, whiteSpace: 'nowrap' }}
+      >
+        <span style={{ color: 'var(--acc)' }}>▲</span>
+        <span>{typed}</span>
+        <span style={{ width: 9, height: 19, background: 'var(--acc)', animation: 'blink 1s steps(1) infinite', flex: 'none' }} />
+      </div>
+
+      <div className="flex flex-wrap justify-center items-center" style={{ gap: 10, marginTop: 30 }}>
+        <button onClick={() => scrollToId('projects')} className="btn-primary">View Projects →</button>
+        <a href={resumeUrl} target="_blank" rel="noopener noreferrer" className="btn-outline">Resume ↓</a>
+        {socials.map((s) => (
+          <a key={s.label} href={s.url} target="_blank" rel="noopener noreferrer" title={s.label} aria-label={s.label} className="icon-btn">
+            <SocialGlyph icon={s.icon} />
+          </a>
+        ))}
+        <a href={`mailto:${contactEmail}`} title="Email" aria-label="Email" className="icon-btn">
+          <span className="mono" style={{ fontSize: 15, fontWeight: 700 }}>@</span>
+        </a>
+      </div>
     </section>
   )
 }

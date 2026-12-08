@@ -1,115 +1,76 @@
-import { motion } from 'framer-motion'
-import { MapPin, Briefcase } from 'lucide-react'
+import { useRef } from 'react'
+import Section from '@/components/Section'
 import { experiences } from '@/data/portfolio'
-
-const containerVariants = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.08 } },
-}
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 20 },
-  show:   { opacity: 1, y: 0, transition: { duration: 0.45 } },
-}
+import { useFrame } from '@/scene/context'
 
 export default function Experience() {
-  return (
-    <section id="experience" className="py-24 sm:py-32 px-4 sm:px-8 lg:px-16" style={{ background: 'var(--bg)' }}>
-      <div className="max-w-4xl mx-auto w-full">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-          className="mb-14"
-        >
-          <div className="section-eyebrow">
-            <motion.span
-              className="section-eyebrow-line"
-              initial={{ width: 0 }}
-              whileInView={{ width: 32 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-            />
-            <span className="section-eyebrow-num">03 — Experience</span>
-            <motion.span
-              className="section-eyebrow-line"
-              initial={{ width: 0 }}
-              whileInView={{ width: 32 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-            />
-          </div>
-          <h2 className="section-title">Work Experience</h2>
-          <p className="section-sub">Building solutions that matter</p>
-        </motion.div>
+  const trackRef = useRef<HTMLDivElement>(null)
+  const fillRef = useRef<HTMLDivElement>(null)
 
-        <motion.div
-          className="flex flex-col gap-4"
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="show"
-          viewport={{ once: true }}
-        >
-          {experiences.map((exp) => (
-            <motion.div
-              key={exp.company}
-              variants={itemVariants}
-              whileHover={{ y: -4 }}
-              transition={{ type: 'spring', stiffness: 300 }}
-              className="card card-spotlight card-accent-bar p-5 sm:p-6 group"
-              onMouseMove={(e) => {
-                const r = e.currentTarget.getBoundingClientRect()
-                e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`)
-                e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`)
-              }}
+  // The accent line fills downwards as the timeline passes the middle of the
+  // viewport, so progress through the section is also progress through a career.
+  useFrame(({ H }) => {
+    const track = trackRef.current
+    const fill = fillRef.current
+    if (!track || !fill) return
+    const r = track.getBoundingClientRect()
+    const k = Math.max(0, Math.min(1, (H * 0.6 - r.top) / r.height))
+    fill.style.height = `${k * Math.max(0, r.height - 12)}px`
+  })
+
+  return (
+    <Section id="experience" title="Experience.">
+      <div ref={trackRef} style={{ position: 'relative', paddingLeft: 40 }}>
+        <div style={{ position: 'absolute', left: 9, top: 6, bottom: 6, width: 1, background: 'var(--line)' }} />
+        <div
+          ref={fillRef}
+          style={{
+            position: 'absolute', left: 8, top: 6, width: 3, height: 0, borderRadius: 3,
+            background: 'var(--acc)', boxShadow: '0 0 12px var(--acc)',
+          }}
+        />
+        <div className="flex flex-col" style={{ gap: 48 }}>
+          {experiences.map((e) => (
+            <div
+              key={e.company}
+              style={{ position: 'relative', display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,220px),1fr))', gap: '10px 40px' }}
             >
-              {/* Header: stacks on mobile, side-by-side on sm+ */}
-              <div className="flex flex-col gap-2 mb-5 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2 mb-2 flex-wrap">
-                    <Briefcase size={14} style={{ color: 'var(--accent)' }} />
-                    <span className="font-bold text-sm" style={{ color: 'var(--accent)' }}>{exp.company}</span>
-                    {exp.current && <span className="badge badge-green">Current</span>}
+              <span
+                style={{
+                  position: 'absolute', left: -40, top: 2, width: 19, height: 19, borderRadius: '50%',
+                  background: 'var(--bg)', border: '1px solid var(--acc)', display: 'grid', placeItems: 'center',
+                }}
+              >
+                <span style={{ width: 7, height: 7, borderRadius: '50%', background: 'var(--acc)' }} />
+              </span>
+
+              <div className="mono" style={{ fontSize: 12, fontWeight: 500, color: 'var(--mute)', letterSpacing: '0.12em', paddingTop: 4 }}>
+                {e.period.toUpperCase()}
+                <div style={{ marginTop: 8, color: 'var(--faint)', letterSpacing: '0.08em' }}>{e.location}</div>
+                {e.current && (
+                  <div className="badge badge-green" style={{ marginTop: 10 }}>
+                    <span className="live-dot"><span /><span /></span>
+                    Current
                   </div>
-                  <h3 className="font-bold text-base sm:text-lg leading-snug mb-1 break-words" style={{ color: 'var(--text)', letterSpacing: '-0.01em' }}>
-                    {exp.role}
-                  </h3>
-                  <div className="flex items-center gap-1.5 text-xs" style={{ color: 'var(--text-faint)' }}>
-                    <MapPin size={11} />
-                    <span>{exp.location}</span>
-                  </div>
-                </div>
-                {/* Period badge: full-width on mobile so it doesn't overflow */}
-                <span
-                  className="text-xs font-mono w-full sm:w-auto shrink-0 px-3 py-1.5 rounded-lg self-start"
-                  style={{
-                    color: 'var(--text-muted)',
-                    background: 'var(--bg-subtle)',
-                    border: '1px solid var(--border)',
-                    fontFamily: "'JetBrains Mono', monospace",
-                    letterSpacing: '0.02em',
-                  }}
-                >
-                  {exp.period}
-                </span>
+                )}
               </div>
 
-              <ul className="flex flex-col gap-2.5">
-                {exp.bullets.map((b, j) => (
-                  <li key={j} className="flex items-start gap-3 text-sm leading-relaxed break-words" style={{ color: 'var(--text-muted)' }}>
-                    <span
-                      className="mt-2 shrink-0"
-                      style={{ width: 4, height: 4, minWidth: 4, borderRadius: '50%', background: 'var(--accent)', opacity: 0.7 }}
-                    />
-                    {b}
-                  </li>
-                ))}
-              </ul>
-            </motion.div>
+              <div style={{ gridColumn: 'span 2', minWidth: 0 }}>
+                <div style={{ fontWeight: 700, fontSize: 24, textWrap: 'balance' }}>{e.role}</div>
+                <div style={{ fontSize: 16, color: 'var(--acc)', marginTop: 4 }}>{e.company}</div>
+                <ul className="flex flex-col" style={{ gap: 10, margin: '16px 0 0', listStyle: 'none' }}>
+                  {e.bullets.map((b) => (
+                    <li key={b} className="flex" style={{ gap: 12, fontSize: 16, lineHeight: 1.65, color: 'var(--mute)', textWrap: 'pretty' }}>
+                      <span style={{ color: 'var(--acc)', flex: 'none' }}>▸</span>
+                      <span>{b}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
           ))}
-        </motion.div>
+        </div>
       </div>
-    </section>
+    </Section>
   )
 }

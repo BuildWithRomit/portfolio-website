@@ -2,6 +2,8 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
     { "source": "/about", "destination": "/" },
+    { "source": "/services", "destination": "/" },
+    { "source": "/stack", "destination": "/" },
     { "source": "/tech", "destination": "/" },
     { "source": "/experience", "destination": "/" },
     { "source": "/education", "destination": "/" },

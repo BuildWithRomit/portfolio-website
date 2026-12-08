@@ -1,0 +1,7 @@
+<!-- put the svg/ and png/ folders in your site's public folder -->
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/png/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/png/apple-touch-icon-180.png">
+
+<!-- nav logo (swap the file per theme) -->
+<img src="/svg/romitx-lockup-on-dark.svg" alt="RomitX" height="36">

@@ -1,19 +1,15 @@
 export default function Footer() {
   return (
     <footer
-      className="py-8 px-4 sm:px-8 lg:px-16"
-      style={{ borderTop: '1px solid var(--border)' }}
+      className="mono flex justify-between flex-wrap"
+      style={{
+        position: 'relative', zIndex: 1, maxWidth: 1240, margin: '0 auto',
+        padding: '0 24px 48px', gap: 12,
+        fontSize: 11, fontWeight: 500, letterSpacing: '0.14em', color: 'var(--mute)',
+      }}
     >
-      <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
-        <span className="font-mono font-black text-sm" style={{ color: 'var(--accent)' }}>&lt;RP /&gt;</span>
-        <span className="text-sm text-center sm:text-left" style={{ color: 'var(--text-faint)' }}>
-          © {new Date().getFullYear()} Romit Kumar Pal — Built with love &amp; attention
-        </span>
-        <div className="flex items-center gap-1">
-          <span className="inline-block w-2 h-2 rounded-full" style={{ background: '#4ade80', boxShadow: '0 0 6px rgba(74,222,128,0.5)' }} />
-          <span className="text-xs" style={{ color: 'var(--text-faint)' }}>Available for work</span>
-        </div>
-      </div>
+      <span>© {new Date().getFullYear()} ROMIT KUMAR PAL · ROMITX</span>
+      <span>⌘K TO NAVIGATE · TAP ANYWHERE</span>
     </footer>
   )
 }

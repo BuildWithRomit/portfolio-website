@@ -1,109 +1,108 @@
-import { useState, useRef } from 'react'
-import { motion } from 'framer-motion'
-import { Play, Pause } from 'lucide-react'
+import { useRef, useState } from 'react'
+import Section from '@/components/Section'
 import { music } from '@/data/portfolio'
+import { useFrame } from '@/scene/context'
 
 export default function Music() {
-  const [currentIdx, setCurrentIdx] = useState<number | null>(null)
-  const iframeRefs = useRef<(HTMLIFrameElement | null)[]>([])
+  const [idx, setIdx] = useState(0)
+  const [playing, setPlaying] = useState(false)
+  const eqRef = useRef<HTMLDivElement>(null)
+  const frameRef = useRef<HTMLIFrameElement>(null)
 
-  const toggleTrack = (idx: number) => {
-    if (currentIdx === idx) {
-      // Pause: blank out this iframe and hide it
-      if (iframeRefs.current[idx]) iframeRefs.current[idx]!.src = 'about:blank'
-      setCurrentIdx(null)
-    } else {
-      // Stop previous
-      if (currentIdx !== null && iframeRefs.current[currentIdx]) {
-        iframeRefs.current[currentIdx]!.src = 'about:blank'
-      }
-      // Set src synchronously within the click event to preserve user-gesture for autoplay
-      if (iframeRefs.current[idx]) {
-        iframeRefs.current[idx]!.src = `https://open.spotify.com/embed/track/${music[idx].spotifyId}?utm_source=generator&autoplay=1`
-      }
-      setCurrentIdx(idx)
+  // Decorative equaliser. Each bar gets its own period so they never march in
+  // step; it settles flat when nothing is playing.
+  useFrame(({ t }) => {
+    const eq = eqRef.current
+    if (!eq) return
+    for (let i = 0; i < eq.children.length; i++) {
+      const bar = eq.children[i] as HTMLElement
+      bar.style.height = playing
+        ? `${14 + 86 * Math.abs(Math.sin(t / (170 + i * 13) + i))}%`
+        : '10%'
+    }
+  })
+
+  // The iframe src is assigned inside the click handler so the browser still
+  // counts it as a user gesture and lets Spotify autoplay.
+  const pick = (i: number) => {
+    setIdx(i)
+    setPlaying(true)
+    if (frameRef.current) {
+      frameRef.current.src = `https://open.spotify.com/embed/track/${music[i].spotifyId}?utm_source=generator&autoplay=1`
     }
   }
 
+  const current = music[idx]
+
   return (
-    <section id="music" className="py-24 sm:py-32 px-4 sm:px-8 lg:px-16" style={{ background: 'var(--bg-subtle)' }}>
-      <div className="max-w-xl mx-auto w-full">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-          className="mb-14"
-        >
-          <div className="section-eyebrow">
-            <span className="section-eyebrow-line" />
-            <span className="section-eyebrow-num">07 — Music</span>
-            <span className="section-eyebrow-line" />
+    <Section id="music" title="On rotation.">
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,360px),1fr))', gap: 20 }}>
+        <div className="panel flex flex-col" style={{ padding: 24, gap: 18 }}>
+          <div>
+            <div className="mono" style={{ fontSize: 11, fontWeight: 500, letterSpacing: '0.2em', color: 'var(--acc)' }}>
+              {playing ? 'NOW PLAYING' : 'SELECT A TRACK'}
+            </div>
+            <div style={{ fontWeight: 800, fontSize: 24, marginTop: 8, textWrap: 'balance' }}>{current.title}</div>
+            <div style={{ fontSize: 15, color: 'var(--mute)', marginTop: 4 }}>{current.artist}</div>
           </div>
-          <h2 className="section-title">Music I Vibe To</h2>
-          <p className="section-sub">Listen while you scroll</p>
-        </motion.div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.1, duration: 0.5 }}
-          className="card overflow-hidden w-full"
-        >
-          {music.map((track, i) => {
-            const isActive = currentIdx === i
-            return (
-              <div
-                key={track.spotifyId}
-                style={{ borderBottom: i < music.length - 1 ? '1px solid var(--border)' : 'none' }}
-              >
-                {/* Track row */}
-                <div
-                  className="flex items-center gap-3 px-4 sm:px-5 py-3"
-                  style={{ background: isActive ? 'rgba(200,96,42,0.05)' : 'transparent' }}
-                >
-                  <button
-                    onClick={() => toggleTrack(i)}
-                    className="w-8 h-8 rounded-full flex items-center justify-center text-white shrink-0 transition-transform hover:scale-105 active:scale-95"
-                    style={{ background: 'var(--accent)', boxShadow: isActive ? '0 2px 12px rgba(200,96,42,0.35)' : 'none' }}
-                    aria-label={isActive ? 'Pause' : 'Play'}
-                  >
-                    {isActive
-                      ? <Pause size={13} fill="currentColor" />
-                      : <Play size={13} fill="currentColor" className="ml-0.5" />}
-                  </button>
+          <div ref={eqRef} className="flex items-end" style={{ gap: 3, height: 32 }} aria-hidden="true">
+            {Array.from({ length: 24 }, (_, i) => (
+              <span key={i} style={{ flex: 1, height: '10%', borderRadius: 2, background: 'var(--acc)', transition: 'height .08s linear' }} />
+            ))}
+          </div>
 
-                  {/* Title + artist: truncate to prevent overflow */}
-                  <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-sm truncate" style={{ color: isActive ? 'var(--accent)' : 'var(--text)' }}>
-                      {track.title}
-                    </p>
-                    <p className="text-xs truncate" style={{ color: 'var(--text-muted)' }}>{track.artist}</p>
-                  </div>
+          {/* Spotify's own player — the real audio and controls. */}
+          <iframe
+            ref={frameRef}
+            title={`Spotify player — ${current.title}`}
+            src="about:blank"
+            width="100%"
+            height="80"
+            frameBorder="0"
+            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+            loading="lazy"
+            style={{ borderRadius: 12, border: '1px solid var(--line)', background: 'var(--bg3)' }}
+          />
 
-                  <span className="text-xs shrink-0 font-mono" style={{ color: 'var(--text-faint)', fontFamily: "'JetBrains Mono', monospace" }}>
-                    {String(i + 1).padStart(2, '0')}
-                  </span>
-                </div>
+          {!playing && (
+            <button onClick={() => pick(idx)} className="btn-primary" style={{ alignSelf: 'flex-start' }}>
+              ▶ Play
+            </button>
+          )}
+        </div>
 
-                {/* Iframe always in DOM — src set via ref to preserve user-gesture context */}
-                <div style={{ height: isActive ? 80 : 0, overflow: 'hidden', transition: 'height 0.3s ease' }}>
-                  <iframe
-                    ref={el => { iframeRefs.current[i] = el }}
-                    src="about:blank"
-                    width="100%"
-                    height="80"
-                    style={{ border: 'none' }}
-                    allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-                    title={`Spotify – ${track.title}`}
-                  />
-                </div>
-              </div>
-            )
-          })}
-        </motion.div>
+        <div className="panel flex flex-col" style={{ padding: 8, gap: 2, maxHeight: 420, overflowY: 'auto' }}>
+          {music.map((t, i) => (
+            <button
+              key={t.spotifyId}
+              onClick={() => pick(i)}
+              className="tint-hover"
+              style={{
+                width: '100%', display: 'grid', gridTemplateColumns: '32px minmax(0,1fr) auto', gap: 14,
+                alignItems: 'center', padding: '14px 16px', border: 0, borderRadius: 14,
+                background: i === idx ? 'var(--bg3)' : 'transparent',
+                color: 'var(--ink)', textAlign: 'left', cursor: 'pointer', fontFamily: "'Archivo',sans-serif",
+              }}
+            >
+              <span className="mono" style={{ fontSize: 12, fontWeight: 500, color: 'var(--acc)' }}>
+                {String(i + 1).padStart(2, '0')}
+              </span>
+              <span style={{ minWidth: 0 }}>
+                <span style={{ display: 'block', fontWeight: 600, fontSize: 15, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  {t.title}
+                </span>
+                <span style={{ display: 'block', fontSize: 13, color: 'var(--mute)', marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  {t.artist}
+                </span>
+              </span>
+              <span className="mono" style={{ fontSize: 12, color: i === idx && playing ? 'var(--acc)' : 'var(--mute)' }}>
+                {i === idx && playing ? '▶' : '♪'}
+              </span>
+            </button>
+          ))}
+        </div>
       </div>
-    </section>
+    </Section>
   )
 }

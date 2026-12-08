@@ -1,84 +1,82 @@
-import { motion } from 'framer-motion'
+import { useEffect, useState } from 'react'
+import { Reveal } from '@/components/Section'
 import { education } from '@/data/portfolio'
+import { stageLabel } from '@/lib/sections'
+
+const CGPA = 9.5
+const MAX = 10
+// Circumference of the r=44 ring in the 100×100 viewBox.
+const RING = 276.5
 
 export default function Education() {
-  return (
-    <section id="education" className="py-24 sm:py-32 px-4 sm:px-8 lg:px-16" style={{ background: 'var(--bg-subtle)' }}>
-      <div className="max-w-4xl mx-auto w-full">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-          className="mb-14"
-        >
-          <div className="section-eyebrow">
-            <motion.span
-              className="section-eyebrow-line"
-              initial={{ width: 0 }}
-              whileInView={{ width: 32 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-            />
-            <span className="section-eyebrow-num">04 — Education</span>
-            <motion.span
-              className="section-eyebrow-line"
-              initial={{ width: 0 }}
-              whileInView={{ width: 32 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-            />
-          </div>
-          <h2 className="section-title">Education</h2>
-          <p className="section-sub">Academic foundation &amp; achievements</p>
-        </motion.div>
+  const [p, setP] = useState(0)
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.1, duration: 0.5 }}
-          className="card p-5 sm:p-6 w-full"
+  // Sweep the ring in once, matching the stats strip's easing.
+  useEffect(() => {
+    const start = performance.now()
+    let raf = 0
+    const step = (t: number) => {
+      const k = Math.min(1, (t - start) / 1800)
+      setP(1 - Math.pow(1 - k, 3))
+      if (k < 1) raf = requestAnimationFrame(step)
+    }
+    raf = requestAnimationFrame(step)
+    return () => cancelAnimationFrame(raf)
+  }, [])
+
+  return (
+    <section id="education" className="shell">
+      <Reveal>
+        <div className="stage">{stageLabel('education')}</div>
+
+        <div
+          className="panel"
+          style={{ marginTop: 28, display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,320px),1fr))', overflow: 'hidden' }}
         >
-          {/* Degree + CGPA: stacks on mobile, row on sm+ */}
-          <div className="flex flex-col gap-4 mb-6 sm:flex-row sm:items-start sm:justify-between">
-            <div className="min-w-0">
-              <h3 className="font-black text-lg sm:text-xl mb-1 leading-tight break-words" style={{ color: 'var(--text)', letterSpacing: '-0.02em' }}>
-                🎓 {education.degree}
-              </h3>
-              <p className="font-semibold text-sm mb-1" style={{ color: 'var(--accent)' }}>{education.specialization}</p>
-              <p className="text-sm break-words" style={{ color: 'var(--text-muted)' }}>{education.university} · {education.location}</p>
+          <div style={{ padding: 36 }}>
+            <div className="mono" style={{ fontSize: 12, fontWeight: 500, color: 'var(--mute)', letterSpacing: '0.12em' }}>
+              {education.period.toUpperCase()}
             </div>
-            <div className="shrink-0 self-start">
-              <div
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl"
-                style={{ background: 'var(--accent-dim)', border: '1px solid rgba(200,96,42,0.2)' }}
-              >
-                <span className="text-lg font-black" style={{ color: 'var(--accent)' }}>{education.cgpa}</span>
-                <span className="text-xs" style={{ color: 'var(--text-muted)' }}>CGPA</span>
-              </div>
-            </div>
+            <div className="display" style={{ fontSize: 28, marginTop: 12 }}>{education.degree}</div>
+            <div style={{ fontSize: 17, color: 'var(--acc)', marginTop: 8 }}>{education.university}</div>
+            <div style={{ fontSize: 15, color: 'var(--mute)', marginTop: 6 }}>{education.specialization}</div>
           </div>
 
           <div
-            className="h-px w-full mb-6"
-            style={{ background: 'var(--border)' }}
-          />
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {education.achievements.map((a, i) => (
-              <div
-                key={i}
-                className="flex items-start gap-3 p-4 rounded-xl text-sm"
-                style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}
-              >
-                <span className="text-base shrink-0">{a.icon}</span>
-                <span className="break-words" style={{ color: 'var(--text-muted)', lineHeight: '1.5' }}>{a.text}</span>
+            className="flex items-center flex-wrap"
+            style={{ padding: 36, borderLeft: '1px solid var(--line)', gap: 28 }}
+          >
+            <div style={{ position: 'relative', width: 132, height: 132, flex: 'none' }}>
+              <svg viewBox="0 0 100 100" style={{ width: '100%', height: '100%', transform: 'rotate(-90deg)' }} aria-hidden="true">
+                <circle cx="50" cy="50" r="44" fill="none" stroke="var(--line)" strokeWidth="4" />
+                <circle
+                  cx="50" cy="50" r="44" fill="none" stroke="var(--acc)" strokeWidth="4" strokeLinecap="round"
+                  strokeDasharray={RING}
+                  strokeDashoffset={RING * (1 - (CGPA / MAX) * p)}
+                />
+              </svg>
+              <div className="display" style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', fontSize: 30 }}>
+                {(CGPA * p).toFixed(1)}
               </div>
-            ))}
+            </div>
+            <div>
+              <div className="mono" style={{ fontSize: 11, fontWeight: 500, letterSpacing: '0.2em', color: 'var(--mute)' }}>CGPA</div>
+              <div style={{ fontSize: 16, color: 'var(--mute)', marginTop: 6 }}>out of {MAX}</div>
+            </div>
           </div>
-        </motion.div>
-      </div>
+        </div>
+
+        <div
+          style={{ marginTop: 14, display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,260px),1fr))', gap: 14 }}
+        >
+          {education.achievements.map((a) => (
+            <div key={a.text} className="panel lift flex items-start" style={{ padding: 20, gap: 14 }}>
+              <span style={{ fontSize: 20, flex: 'none', lineHeight: 1.2 }} aria-hidden="true">{a.icon}</span>
+              <span style={{ fontSize: 15, lineHeight: 1.55, color: 'var(--mute)', textWrap: 'pretty' }}>{a.text}</span>
+            </div>
+          ))}
+        </div>
+      </Reveal>
     </section>
   )
 }

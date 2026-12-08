@@ -120,3 +120,51 @@ export const socials = [
   { label: 'LinkedIn', url: 'https://linkedin.com/in/romit-pal-3001a4217/',  icon: 'linkedin' },
   { label: 'LeetCode', url: 'https://leetcode.com/u/CodeWIthRio/',            icon: 'code'     },
 ]
+
+/** Stack groups, as shown in the Stack section and by the terminal's `stack`. */
+export const stack = [
+  { title: 'LANGUAGES', items: ['Python', 'TypeScript', 'C#', 'Dart', 'Java'] },
+  { title: 'VOICE AI',  items: ['WebRTC', 'Pipecat', 'Deepgram', 'ElevenLabs', 'Whisper'] },
+  { title: 'AI / LLM',  items: ['LangChain', 'OpenAI', 'RAG', 'Ollama', 'Agents'] },
+  { title: 'BACKEND',   items: ['FastAPI', '.NET Core', 'Node.js', 'WebSockets', 'REST / JWT'] },
+  { title: 'FRONTEND',  items: ['React', 'Flutter', 'Next.js', 'Tailwind'] },
+  { title: 'DATA',      items: ['PostgreSQL', 'MongoDB', 'MSSQL', 'FAISS', 'Pinecone', 'Qdrant'] },
+  { title: 'INFRA',     items: ['Docker', 'Azure', 'Cloudflare', 'Git / CI'] },
+]
+
+export const services = [
+  {
+    icon: '◉',
+    title: 'Voice AI agents',
+    description: 'Real-time voice assistants and phone agents with low-latency speech in and out.',
+    tags: ['STT', 'TTS', 'WebRTC'],
+  },
+  {
+    icon: '✦',
+    title: 'LLM features',
+    description: 'RAG, tool-calling agents and evals that make LLMs reliable inside your product.',
+    tags: ['RAG', 'Agents', 'Evals'],
+  },
+  {
+    icon: '▲',
+    title: 'Full-stack web apps',
+    description: 'Fast, polished web apps from database to UI, built to scale with your users.',
+    tags: ['React', 'Next.js', 'Node'],
+  },
+  {
+    icon: '⌘',
+    title: 'Backend & APIs',
+    description: 'Clean, documented APIs and real-time infrastructure your team can build on.',
+    tags: ['Python', 'FastAPI', 'WebSockets'],
+  },
+]
+
+export const location = { label: 'Kolkata, West Bengal, India', coords: '22.57°N · 88.36°E' }
+
+/** Numeric form of `stats`, for the count-up animation in the stats strip. */
+export const statReadouts = [
+  { code: 'T-01', value: 1,   suffix: '+', decimals: 0, label: 'Years experience' },
+  { code: 'T-02', value: 9.5, suffix: '',  decimals: 1, label: 'CGPA' },
+  { code: 'T-03', value: 2,   suffix: '',  decimals: 0, label: 'Patents filed' },
+  { code: 'T-04', value: 1,   suffix: '',  decimals: 0, label: 'Springer publication' },
+]
