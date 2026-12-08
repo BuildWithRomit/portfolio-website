@@ -27,18 +27,15 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
+      # `npm install`, not `npm ci`: the lockfile is generated on Windows, which
+      # prunes the Linux-only optional deps of @tailwindcss/oxide (@emnapi/*), so
+      # `npm ci` refuses to install here. See npm/cli#4828.
       - name: Install dependencies
         working-directory: frontend
-        run: npm ci
+        run: npm install --no-audit --no-fund
 
       - name: Build
         working-directory: frontend
-        # VITE_* values are inlined into the bundle at build time, so they must be
-        # present here or the contact form silently fails in production.
-        env:
-          VITE_EMAILJS_SERVICE_ID: ${{ secrets.VITE_EMAILJS_SERVICE_ID }}
-          VITE_EMAILJS_TEMPLATE_ID: ${{ secrets.VITE_EMAILJS_TEMPLATE_ID }}
-          VITE_EMAILJS_PUBLIC_KEY: ${{ secrets.VITE_EMAILJS_PUBLIC_KEY }}
         run: npm run build
 
       - uses: actions/configure-pages@v5

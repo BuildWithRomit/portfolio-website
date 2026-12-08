@@ -86,6 +86,7 @@ The site is hosted on **GitHub Pages** at **https://romitx.online** (apex) via [
 
 - The custom domain is pinned by [`frontend/public/CNAME`](frontend/public/CNAME). Vite copies `public/` verbatim into `dist/`, so that file is what keeps the domain attached — **deleting it unsets the custom domain on the next deploy.**
 - Vite `base` stays the default `/` because the site is served from an apex domain, not a `user.github.io/repo` subpath. Don't set `base` unless the domain goes away.
-- `VITE_*` values are inlined at build time, so the EmailJS credentials must exist as GitHub Actions **secrets** (`VITE_EMAILJS_SERVICE_ID`, `VITE_EMAILJS_TEMPLATE_ID`, `VITE_EMAILJS_PUBLIC_KEY`) or the deployed contact form fails silently. `frontend/.env` is gitignored and never reaches CI.
+- CI installs with `npm install`, not `npm ci`: the lockfile is generated on Windows, which prunes the Linux-only optional deps of `@tailwindcss/oxide` (`@emnapi/core`, `@emnapi/runtime`), and `npm ci` then refuses to install on the Ubuntu runner. Regenerating the lockfile does not fix this — don't switch it back.
+- **The deployed contact form does not send.** `VITE_*` values are inlined at build time and `frontend/.env` is gitignored, so with no EmailJS values in CI the form falls back to `''` and fails silently. Wiring it up means adding `VITE_EMAILJS_SERVICE_ID`, `VITE_EMAILJS_TEMPLATE_ID` and `VITE_EMAILJS_PUBLIC_KEY` as Actions secrets and passing them as `env` on the build step.
 - No SPA fallback (`404.html`) is configured and none is needed — the app has no router, only in-page anchor scrolling.
 - A legacy Vercel deployment of this repo exists at `portfolio-website-azure-psi-17.vercel.app`. It is not the canonical host; don't add deploy config for it.
