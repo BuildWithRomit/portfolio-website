@@ -1,13 +1,15 @@
 import { useState, useRef } from 'react'
 import { motion } from 'framer-motion'
 import { Send, Mail, MapPin, CheckCircle, AlertCircle, Code } from 'lucide-react'
-import emailjs from '@emailjs/browser'
 import { GithubIcon, LinkedinIcon } from '@/components/icons'
 import { contactEmail, socials } from '@/data/portfolio'
 
-const SERVICE_ID  = import.meta.env.VITE_EMAILJS_SERVICE_ID  ?? ''
-const TEMPLATE_ID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID ?? ''
-const PUBLIC_KEY  = import.meta.env.VITE_EMAILJS_PUBLIC_KEY  ?? ''
+// Web3Forms access key. Deliberately hard-coded rather than read from an env
+// var: it is a write-only submit token that ships in the public bundle anyway,
+// and inlining it means a missing env var can't silently break the form in
+// production the way the old EmailJS setup did.
+const ACCESS_KEY = '53536c44-94ee-489d-91a0-62d2c841a3f9'
+const ENDPOINT = 'https://api.web3forms.com/submit'
 
 type Status = 'idle' | 'loading' | 'success' | 'error'
 
@@ -35,7 +37,22 @@ export default function Contact() {
     if (!form.name || !form.email || !form.message) return
     setStatus('loading')
     try {
-      await emailjs.sendForm(SERVICE_ID, TEMPLATE_ID, formRef.current!, { publicKey: PUBLIC_KEY })
+      // Read from the form element so the honeypot below is picked up too.
+      const fields = Object.fromEntries(new FormData(formRef.current!))
+      const res = await fetch(ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          ...fields,
+          access_key: ACCESS_KEY,
+          from_name: 'romitx.online',
+          subject: form.subject || `New message from ${form.name} via romitx.online`,
+        }),
+      })
+      // Web3Forms returns 200 with { success: false } for rejected submissions,
+      // so the status code alone isn't enough.
+      const data = (await res.json()) as { success?: boolean }
+      if (!res.ok || !data.success) throw new Error('Submission rejected')
       setStatus('success')
       setForm({ name: '', email: '', subject: '', message: '' })
     } catch {
@@ -85,6 +102,8 @@ export default function Contact() {
             className="card p-5 sm:p-6 w-full"
           >
             <form ref={formRef} onSubmit={submit} className="space-y-4">
+              {/* Honeypot — invisible to humans; Web3Forms drops the submission if it is set. */}
+              <input type="checkbox" name="botcheck" tabIndex={-1} autoComplete="off" style={{ display: 'none' }} aria-hidden="true" />
               <div>
                 <label className="block text-xs font-semibold mb-2 tracking-wide uppercase" style={{ color: 'var(--text-faint)', fontFamily: "'JetBrains Mono', monospace", letterSpacing: '0.08em' }}>Name</label>
                 <input name="name" value={form.name} onChange={change} placeholder="Your name" required className="form-input" />

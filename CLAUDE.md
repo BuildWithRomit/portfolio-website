@@ -70,7 +70,7 @@ Framer Motion drives entrance animations, almost always as `initial/whileInView/
 
 ### Email
 
-The contact form sends via `@emailjs/browser` (`emailjs.sendForm`) with no backend involvement. Credentials come from `VITE_EMAILJS_SERVICE_ID`, `VITE_EMAILJS_TEMPLATE_ID`, `VITE_EMAILJS_PUBLIC_KEY` in `frontend/.env` (gitignored). They fall back to `''`, so a missing `.env` makes submits fail silently with the error state — not a code bug.
+The contact form POSTs JSON to Web3Forms (`api.web3forms.com/submit`) — no backend, no SDK. The access key is hard-coded in [`Contact.tsx`](frontend/src/components/Contact.tsx) on purpose: it is a write-only submit token that ships in the public bundle regardless, and inlining it means a missing env var can't silently break the form the way the previous EmailJS setup could. Two things to preserve when editing: Web3Forms returns HTTP 200 with `{ success: false }` for rejected submissions, so the response body is checked and not just the status; and the hidden `botcheck` honeypot input is read via `FormData` off the form element, which is why `formRef` still exists.
 
 ### Conventions
 
@@ -87,5 +87,5 @@ The site is hosted on **Vercel** at **https://romitx.online**, built from this r
 - Don't add `vercel.json` casually: the dashboard settings already work, and a config file would override them and can silently break the monorepo root-directory setting.
 - Vite `base` stays the default `/` because the site is served from an apex domain.
 - No SPA fallback is needed — the app has no router, only in-page anchor scrolling.
-- **The deployed contact form does not send.** `VITE_*` values are inlined at build time and `frontend/.env` is gitignored, so with no EmailJS values in the Vercel project's environment variables the form falls back to `''` and fails silently. Wiring it up means adding `VITE_EMAILJS_SERVICE_ID`, `VITE_EMAILJS_TEMPLATE_ID` and `VITE_EMAILJS_PUBLIC_KEY` in Vercel → Settings → Environment Variables.
+- Section paths (`/contact`, `/projects`, …) are real URLs via `rewrites` in [`frontend/vercel.json`](frontend/vercel.json), which map each to `/`; [`usePathScroll`](frontend/src/hooks/usePathScroll.ts) then scrolls to the matching section on mount. Adding a section means adding it in *both* places, plus `SECTION_IDS` in `App.tsx`.
 - This repo briefly used a GitHub Pages workflow (removed). If you reintroduce one, note that `npm ci` fails on Linux here: the lockfile is generated on Windows, which prunes the Linux-only optional deps of `@tailwindcss/oxide` (`@emnapi/core`, `@emnapi/runtime`). Use `npm install`.
