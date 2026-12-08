@@ -1,4 +1,5 @@
 import { ThemeProvider } from '@/context/ThemeContext'
+import { usePathScroll } from '@/hooks/usePathScroll'
 import Navbar      from '@/components/Navbar'
 import Hero        from '@/components/Hero'
 import About       from '@/components/About'
@@ -11,7 +12,16 @@ import Music       from '@/components/Music'
 import Contact     from '@/components/Contact'
 import Footer      from '@/components/Footer'
 
+// Section paths that vercel.json rewrites to `/`. Module scope keeps the
+// reference stable so usePathScroll's effect runs once.
+const SECTION_IDS = [
+  'about', 'tech', 'experience', 'education',
+  'research', 'projects', 'music', 'contact',
+] as const
+
 export default function App() {
+  usePathScroll(SECTION_IDS)
+
   return (
     <ThemeProvider>
       <div style={{ minHeight: '100vh', width: '100%', background: 'var(--bg)', color: 'var(--text)' }}>
