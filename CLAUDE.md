@@ -91,6 +91,19 @@ Caveat: these are plain untyped object literals. [`frontend/src/types/index.ts`]
 
 Entrance animations translate on `x`/`y` and can push content past the viewport, so `overflow-x: hidden` is set on both `html` and `body` in `index.css` — keep it when editing global styles.
 
+### Icons and branding
+
+The RomitX brand kit lives in two places, and the distinction matters:
+
+- **[`frontend/public/svg/`](frontend/public/svg/) and [`frontend/public/png/`](frontend/public/png/)** are the live copies, served at `/svg/...` and `/png/...`. `index.html` and `Navbar.tsx` reference these paths, so they must stay in `public/` — move them under `src/` and the URLs break.
+- `frontend/src/assets/icon/` is the original drop of the same kit, kept as the source of truth for regenerating. Nothing imports it, so it ships nothing; it is duplicated bytes in the repo and can be deleted once the kit is settled.
+
+Favicons are declared SVG-first (`/favicon.svg`), with `/png/favicon-32.png` and `-16.png` as fallbacks and `/png/apple-touch-icon-180.png` for iOS. `public/site.webmanifest` makes the site installable and points at the 192/512 app icons. The old `fevicon.png` / `fevicon1.png` (2.1 MB between them, and referenced nowhere after the kit landed) were deleted — recover from git history if ever needed.
+
+**The nav uses the *mark*, not the lockup, and this is deliberate.** `romitx-lockup-*.svg` draws its wordmark as live `<text font-family="Archivo">`, and an SVG loaded through `<img>` cannot fetch web fonts — it would silently fall back to a system sans. So `Navbar.tsx` renders `romitx-mark-on-{dark,light}.svg` as the image and the "ROMITX" wordmark as page text in real Archivo. Identical result, crisp at any size. If you ever need the lockup as one file, inline the SVG in JSX rather than pointing an `<img>` at it, or use `png/lockup-on-*.png`.
+
+Both mark and lockup come in `on-dark` and `on-light` variants and are swapped on `theme` — check both when touching either.
+
 ### Email
 
 The contact form POSTs JSON to Web3Forms (`api.web3forms.com/submit`) — no backend, no SDK. The access key is hard-coded in [`Contact.tsx`](frontend/src/components/Contact.tsx) on purpose: it is a write-only submit token that ships in the public bundle regardless, and inlining it means a missing env var can't silently break the form the way the previous EmailJS setup could. Two things to preserve when editing: Web3Forms returns HTTP 200 with `{ success: false }` for rejected submissions, so the response body is checked and not just the status; and the hidden `botcheck` honeypot input is read via `FormData` off the form element, which is why `formRef` still exists.
