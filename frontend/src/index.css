@@ -350,6 +350,21 @@ textarea.form-input { line-height: 1.6; resize: vertical; }
   text-transform: uppercase;
 }
 
+/* ─── Brand lockup ───
+   Only the mark rotates; the wordmark beside it stays still. `transform-box:
+   view-box` is what makes transform-origin resolve against the SVG's viewBox
+   rather than the glyph's own bounding box, so the rocket turns about the
+   centre of its orbit (66,66) instead of drifting off. */
+.brand-mark {
+  transform-box: view-box;
+  transform-origin: 66px 66px;
+  transform: rotate(var(--spin, 0deg));
+  transition: transform 1s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .brand-mark { transition: none; }
+}
+
 /* ─── Hero orbital system ───
    Photo is the planet; a rocket and two labelled satellites ride tilted
    elliptical orbits, passing behind the planet on the far half of each sweep.

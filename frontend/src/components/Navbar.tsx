@@ -3,6 +3,7 @@ import { useTheme } from '@/context/theme'
 import { useScrollSpy } from '@/hooks/useScrollSpy'
 import { useFrame, useScene } from '@/scene/context'
 import { NAV_IDS, NAV_SECTIONS, scrollToId } from '@/lib/sections'
+import BrandLockup from '@/components/BrandLockup'
 
 /** How long one turn of the brand mark takes, in ms. */
 const SPIN_MS = 1000
@@ -14,7 +15,7 @@ export default function Navbar({ onOpenPalette }: { onOpenPalette: () => void })
   const [wide, setWide] = useState(() => window.innerWidth >= 980)
   /** Each increment turns the mark one more full revolution. */
   const [turns, setTurns] = useState(0)
-  const markRef = useRef<HTMLImageElement>(null)
+  const brandRef = useRef<HTMLSpanElement>(null)
   /** Timestamp the current spin finishes at; null while the mark is at rest. */
   const spinUntil = useRef<number | null>(null)
 
@@ -42,12 +43,15 @@ export default function Navbar({ onOpenPalette }: { onOpenPalette: () => void })
       spinUntil.current = null
       return
     }
-    const el = markRef.current
+    const el = brandRef.current
     if (!el || Math.random() > 0.55) return
     const r = el.getBoundingClientRect()
+    // The mark sits in the left third of the lockup; keep the puffs over it
+    // rather than spraying them across the wordmark.
+    const markW = r.width / 3
     puff({
-      x: r.left + r.width / 2 + (Math.random() - 0.5) * r.width * 0.7,
-      y: r.top + r.height / 2 + (Math.random() - 0.5) * r.height * 0.7,
+      x: r.left + markW / 2 + (Math.random() - 0.5) * markW * 0.8,
+      y: r.top + r.height / 2 + (Math.random() - 0.5) * r.height * 0.8,
       vx: (Math.random() - 0.5) * 0.5,
       vy: (Math.random() - 0.5) * 0.5 - 0.1,
       r: 2.5, g: 0.22, max: 50, a: 0.38,
@@ -60,38 +64,26 @@ export default function Navbar({ onOpenPalette }: { onOpenPalette: () => void })
     setTurns((n) => n + 1)
   }
 
-  const markSrc = theme === 'light' ? '/svg/romitx-mark-on-light.svg' : '/svg/romitx-mark-on-dark.svg'
-
   return (
     <header
       className="flex items-center justify-between gap-4 flex-wrap"
       style={{ position: 'sticky', top: 0, zIndex: 20, padding: '16px 24px 0' }}
     >
-      {/* The brand kit ships a full lockup SVG, but its wordmark is live text in
-          Archivo — a font an <img> cannot load, so it would fall back to a
-          system sans. The mark is therefore used as the image and the wordmark
-          is rendered by the page: identical result, crisp at any size. */}
+      {/* The lockup is inlined rather than loaded as an <img> so its wordmark
+          renders in real Archivo — see BrandLockup for why. Only the mark
+          group spins; the wordmark stays put. */}
       <button
         onClick={() => { spin(); window.scrollTo({ top: 0, behavior: 'smooth' }) }}
         onMouseEnter={spin}
         aria-label="RomitX — back to top"
         className="flex items-center"
-        style={{ height: 52, gap: 9, background: 'transparent', border: 0, cursor: 'pointer', color: 'var(--ink)' }}
+        style={{ height: 52, background: 'transparent', border: 0, cursor: 'pointer', color: 'var(--ink)' }}
       >
-        <img
-          ref={markRef}
-          src={markSrc}
-          alt=""
-          width={40}
-          height={40}
-          style={{
-            display: 'block', width: 40, height: 40,
-            transform: `rotate(${turns * 360}deg)`,
-            transition: `transform ${SPIN_MS}ms cubic-bezier(0.2,0.7,0.2,1)`,
-          }}
-        />
-        <span className="display" style={{ fontSize: 24, fontWeight: 900, letterSpacing: '0.02em', lineHeight: 1 }}>
-          ROMIT<span style={{ color: 'var(--acc)' }}>X</span>
+        <span
+          ref={brandRef}
+          style={{ display: 'block', '--spin': `${turns * 360}deg` } as React.CSSProperties}
+        >
+          <BrandLockup height={36} markClassName="brand-mark" />
         </span>
       </button>
 
