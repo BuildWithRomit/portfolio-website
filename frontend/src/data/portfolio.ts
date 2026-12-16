@@ -73,6 +73,14 @@ export const projects = [
     live: 'https://play.google.com/store/apps/details?id=com.gitaverse.mobile_app&pcampaignid=web_share',
   },
   {
+    name: 'BibleVerse — Bible Reader with Real-Time AI Voice Companion',
+    description:
+      'Production cross-platform Bible app (live on Google Play) pairing an Instagram-style vertical verse feed across two translations (KJV and BSB) with a real-time AI voice companion. Flutter client over a FastAPI backend on hexagonal ports-and-adapters architecture, with a Silero VAD → Deepgram Nova-3 → GPT-4o-mini → Cartesia Sonic pipeline using barge-in control and echo filtering.',
+    tech: ['Flutter', 'FastAPI', 'Pipecat', 'aiortc / WebRTC', 'Deepgram Nova-3', 'GPT-4o-mini', 'Cartesia Sonic', 'MongoDB', 'AWS ECS', 'coturn'],
+    github: '',
+    live: 'https://play.google.com/store/apps/details?id=app.bibleverseai',
+  },
+  {
     name: 'Fashion-Saathi — AI Wedding Organizer',
     description:
       'NLP-driven recommendation engine for personalized wedding styling — attire, makeover and hairstyle. Processing multi-attribute user profiles to deliver ranked outfit and styling recommendations.',
