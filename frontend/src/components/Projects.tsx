@@ -1,7 +1,13 @@
 import Section from '@/components/Section'
 import { projects } from '@/data/portfolio'
+import { useTheme } from '@/context/theme'
 
 export default function Projects() {
+  // The mark's on-dark variant paints the rocket #EDF2FA, which disappears
+  // against the light-mode plate, so the fallback follows the theme.
+  const { theme } = useTheme()
+  const mark = theme === 'dark' ? '/svg/romitx-mark-on-dark.svg' : '/svg/romitx-mark-on-light.svg'
+
   return (
     <Section id="projects" title="Projects.">
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,460px),1fr))', gap: 20 }}>
@@ -9,8 +15,12 @@ export default function Projects() {
           const code = `MISSION 0${i + 1}`
           return (
             <div key={p.name} className="panel lift-lg" style={{ overflow: 'hidden' }}>
-              {/* No screenshots in the repo yet, so each project gets a generated
-                  mission plate instead of an empty image box. */}
+              {/* No screenshots in the repo yet, so each project gets a mission
+                  plate carrying its app icon. The two shipped apps show their
+                  real store icon as a rounded tile — both artworks are opaque
+                  and light-backed, so they need the tile rather than sitting
+                  bare on the navy. Everything else falls back to the RomitX
+                  mark, which is transparent and already on-palette. */}
               <div
                 style={{
                   position: 'relative',
@@ -22,13 +32,37 @@ export default function Projects() {
                   overflow: 'hidden',
                 }}
               >
-                <span
-                  className="display"
-                  style={{ fontSize: 'clamp(56px,11vw,104px)', color: 'var(--line)', letterSpacing: '-0.04em', userSelect: 'none' }}
-                  aria-hidden="true"
-                >
-                  {String(i + 1).padStart(2, '0')}
-                </span>
+                {p.icon ? (
+                  <img
+                    src={p.icon}
+                    alt=""
+                    aria-hidden="true"
+                    loading="lazy"
+                    decoding="async"
+                    style={{
+                      width: 'clamp(76px,16%,104px)',
+                      aspectRatio: '1',
+                      objectFit: 'cover',
+                      borderRadius: '22%',
+                      border: '1px solid var(--line)',
+                      boxShadow: '0 10px 30px rgb(0 0 0 / 0.35)',
+                    }}
+                  />
+                ) : (
+                  <img
+                    src={mark}
+                    alt=""
+                    aria-hidden="true"
+                    loading="lazy"
+                    decoding="async"
+                    style={{
+                      width: 'clamp(76px,16%,104px)',
+                      aspectRatio: '1',
+                      objectFit: 'contain',
+                      opacity: 0.4,
+                    }}
+                  />
+                )}
                 <div
                   className="mono flex justify-between"
                   style={{ position: 'absolute', top: 12, left: 12, right: 12, pointerEvents: 'none', fontSize: 10, fontWeight: 500, letterSpacing: '0.16em' }}

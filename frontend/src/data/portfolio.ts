@@ -1,3 +1,6 @@
+import gitaverseIcon from '@/assets/gitaverse-icon.png'
+import bibleverseIcon from '@/assets/bibleverse-icon.png'
+
 export const experiences = [
   {
     period: 'Jan 2026 – Present',
@@ -66,6 +69,7 @@ export const publication = {
 export const projects = [
   {
     name: 'GitaVerse: Voice of Krishna AI',
+    icon: gitaverseIcon,
     description:
       'Production cross-platform voice AI mobile app (live on Google Play) delivering real-time spiritual guidance via a Krishna-inspired AI persona. Low-latency, Deepgram-powered STT → GPT-4 → ElevenLabs TTS pipeline.',
     tech: ['Flutter', 'FastAPI', 'Pipecat', 'WebRTC', 'Deepgram', 'OpenAI', 'ElevenLabs'],
@@ -74,6 +78,7 @@ export const projects = [
   },
   {
     name: 'BibleVerse — Bible Reader with Real-Time AI Voice Companion',
+    icon: bibleverseIcon,
     description:
       'Production cross-platform Bible app (live on Google Play) pairing an Instagram-style vertical verse feed across two translations (KJV and BSB) with a real-time AI voice companion. Flutter client over a FastAPI backend on hexagonal ports-and-adapters architecture, with a Silero VAD → Deepgram Nova-3 → GPT-4o-mini → Cartesia Sonic pipeline using barge-in control and echo filtering.',
     tech: ['Flutter', 'FastAPI', 'Pipecat', 'aiortc / WebRTC', 'Deepgram Nova-3', 'GPT-4o-mini', 'Cartesia Sonic', 'MongoDB', 'AWS ECS', 'coturn'],
@@ -82,6 +87,7 @@ export const projects = [
   },
   {
     name: 'Fashion-Saathi — AI Wedding Organizer',
+    icon: '',
     description:
       'NLP-driven recommendation engine for personalized wedding styling — attire, makeover and hairstyle. Processing multi-attribute user profiles to deliver ranked outfit and styling recommendations.',
     tech: ['React', 'Node.js', 'Express', 'MongoDB', 'NLP'],
@@ -90,6 +96,7 @@ export const projects = [
   },
   {
     name: 'Local Speech-to-Speech Inference Stack',
+    icon: '',
     description:
       'Fully offline S2S pipeline combining Ollama LLMs, Whisper STT and Kokoro-82M TTS. Eliminates third-party API costs and enables privacy-sensitive enterprise deployments.',
     tech: ['Ollama', 'Whisper', 'Kokoro TTS', 'Python', 'Docker'],
