@@ -128,7 +128,7 @@ export const stats = [
 ]
 
 export const contactEmail = 'reach2romit.cs@gmail.com'
-export const resumeUrl = 'https://drive.google.com/file/d/1xBIKF97Ut-OOFwCmnG8059u0koSpv8WY/view?usp=sharing'
+export const resumeUrl = 'https://drive.google.com/file/d/1EwdzD5WBX8viqvfeVXDhjgR7yuNIgqh4/view?usp=drive_link'
 
 export const socials = [
   { label: 'GitHub',   url: 'https://github.com/Romit-18/',                  icon: 'github'   },
