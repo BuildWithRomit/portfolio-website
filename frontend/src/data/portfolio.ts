@@ -128,8 +128,8 @@ export const music = [
 /** Headline numbers in the strip under the hero. Only figures that are
  *  verified belong here — no estimates, no unmeasured benchmarks. */
 export const stats = [
-  { value: '1,000+', label: 'Active users' },
   { value: '2',      label: 'Apps live on Google Play' },
+  { value: '1,000+', label: 'Active users' },
   { value: '9.5',    label: 'CGPA, B.Tech CSE (AI & ML)' },
 ]
 
@@ -147,10 +147,10 @@ export const stack = [
   { title: 'LANGUAGES', items: ['Python', 'TypeScript', 'C#', 'Dart', 'Java'] },
   { title: 'VOICE AI',  items: ['WebRTC', 'Pipecat', 'Deepgram', 'ElevenLabs', 'Whisper'] },
   { title: 'AI / LLM',  items: ['LangChain', 'OpenAI', 'RAG', 'Ollama', 'Agents'] },
-  { title: 'BACKEND',   items: ['FastAPI', '.NET Core', 'Node.js', 'WebSockets', 'REST / JWT'] },
+  { title: 'BACKEND',   items: ['Python', 'FastAPI', '.NET Core', 'WebRTC', 'REST'] },
   { title: 'FRONTEND',  items: ['React', 'Flutter', 'Next.js', 'Tailwind'] },
-  { title: 'DATA',      items: ['PostgreSQL', 'MongoDB', 'MSSQL', 'FAISS', 'Pinecone', 'Qdrant'] },
-  { title: 'INFRA',     items: ['Docker', 'Azure', 'Cloudflare', 'Git / CI'] },
+  { title: 'DATABASES', items: ['PostgreSQL', 'MongoDB', 'MSSQL', 'FAISS', 'Pinecone', 'Qdrant'] },
+  { title: 'INFRA',     items: ['AWS', 'Docker', 'Cloudflare', 'Git / CI'] },
 ]
 
 export const location = { label: 'Kolkata, West Bengal, India', coords: '22.57°N · 88.36°E' }
