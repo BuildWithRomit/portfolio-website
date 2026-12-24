@@ -437,7 +437,7 @@ textarea.form-input { line-height: 1.6; resize: vertical; }
 .hero-caption {
   position: absolute;
   left: 16px;
-  bottom: 16px;
+  top: 16px;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -496,6 +496,11 @@ textarea.form-input { line-height: 1.6; resize: vertical; }
   .stat { padding: 14px 12px; }
   .stat-value { font-size: 24px; }
   .stat-label { font-size: 12px; margin-top: 4px; line-height: 1.35; }
+  /* On the narrow 16:10 crop the face sits higher and further left, so the
+     caption shrinks to one line to stay clear of it. */
+  .hero-caption { left: 10px; top: 10px; padding: 6px 10px; border-radius: 10px; }
+  .hero-caption-eyebrow { display: none; }
+  .hero-caption-link { font-size: 12px; }
 }
 
 /* ─── Header ───
@@ -635,6 +640,80 @@ textarea.form-input { line-height: 1.6; resize: vertical; }
   .nav-icon { width: 44px; height: 44px; }
   .nav-pill > .nav-resume, .nav-pill > .nav-cta { min-height: 44px; display: inline-flex; align-items: center; }
 }
+
+/* ─── Contact actions (email menu, copy buttons, connect rows) ─── */
+.pop-anchor { position: relative; }
+.pop-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 30;
+  min-width: 240px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--bg2);
+  box-shadow: var(--shadow-lg);
+}
+.pop-head {
+  font: 500 12px 'JetBrains Mono', monospace;
+  color: var(--mute);
+  padding: 8px 14px 10px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 4px;
+  overflow-wrap: anywhere;
+}
+/* On phones the @ is the last icon in a row near the right edge; open leftwards. */
+@media (max-width: 767px) { .pop-menu { left: auto; right: 0; } }
+.copied-tip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font: 500 12px 'JetBrains Mono', monospace;
+  color: var(--acc-ink);
+  background: var(--acc);
+  padding: 5px 9px;
+  border-radius: 8px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.copied-tip.show { opacity: 1; }
+.connect-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: calc(100% + 20px);
+  padding: 10px;
+  margin: 0 -10px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--ink);
+  font-family: 'Archivo', sans-serif;
+  cursor: pointer;
+}
+div.connect-row { cursor: default; }
+.connect-row:hover { color: var(--ink); }
+.connect-action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: 500 13px 'Archivo', sans-serif;
+  cursor: pointer;
+}
+.connect-action:hover { border-color: var(--acc-line); color: var(--acc); }
+@media (hover: none), (pointer: coarse) { .connect-action { min-height: 44px; } }
+@media (prefers-reduced-motion: reduce) { .copied-tip { transition: none; } }
 
 /* ─── Music ─── */
 .music {

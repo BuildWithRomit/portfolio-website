@@ -134,6 +134,10 @@ The square app icons remain for `apple-touch-icon` and the manifest, because iOS
 
 [`Music.tsx`](frontend/src/components/Music.tsx) plays through Spotify's embed, driven by the **official iFrame API** (`open.spotify.com/embed/iframe-api/v1`, typed in `global.d.ts`). The controller is created once, ~800px before the section scrolls into view, and every button on the page calls it directly, so one click plays. Don't go back to swapping the iframe `src` on click: Spotify ignores `autoplay=1`, so that reloads the player and forces a second press inside it. The API replaces the node it's given with its iframe, so it gets a `div` React doesn't own. The embed stays visible (Spotify requires it); visitors not signed in to Spotify get 30-second previews. Verified one-click play/switch/pause/resume in Chrome at 390 and 1440; Safari's stricter autoplay rules are untested.
 
+### Contact links
+
+Never use a bare `mailto:` as the only way to email. It silently does nothing on a computer with no mail app configured (the owner's own PC routes `mailto:` to Chrome). The hero's "@" is `EmailMenu` in [`ContactActions.tsx`](frontend/src/components/ContactActions.tsx) — Gmail compose, mail app, copy address — and the Contact email row offers the same three (`emailLinks` in `portfolio.ts`). Discord has no profile URL for a username, so `DiscordButton` and the Discord row copy `discordUsername` instead of linking. `socials` entries render through `SocialIcon` in `icons.tsx`.
+
 ### Email
 
 The contact form POSTs JSON to Web3Forms (`api.web3forms.com/submit`) — no backend, no SDK. The access key is hard-coded in [`Contact.tsx`](frontend/src/components/Contact.tsx) on purpose: it is a write-only submit token that ships in the public bundle regardless, and inlining it means a missing env var can't silently break the form the way the previous EmailJS setup could. Two things to preserve when editing: Web3Forms returns HTTP 200 with `{ success: false }` for rejected submissions, so the response body is checked and not just the status; and the hidden `botcheck` honeypot input is read via `FormData` off the form element, which is why `formRef` still exists.

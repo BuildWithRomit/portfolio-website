@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react'
 import { Reveal } from '@/components/Section'
-import { GithubIcon, LinkedinIcon } from '@/components/icons'
-import { contactEmail, socials, location } from '@/data/portfolio'
+import { DiscordIcon, SocialIcon } from '@/components/icons'
+import { contactEmail, discordUsername, emailLinks, socials, location } from '@/data/portfolio'
+import { useCopy } from '@/hooks/useCopy'
 import { stageLabel } from '@/lib/sections'
 
 // Web3Forms access key. Deliberately hard-coded rather than read from an env
@@ -13,26 +14,15 @@ const ENDPOINT = 'https://api.web3forms.com/submit'
 
 type Status = 'idle' | 'loading' | 'success' | 'error'
 
-const CONNECT = [
-  { short: '@', label: 'Email', sub: contactEmail, href: `mailto:${contactEmail}` },
-  ...socials.map((s) => ({
-    short: s.icon === 'github' ? 'GH' : s.icon === 'linkedin' ? 'in' : '</>',
-    label: s.label,
-    sub: '',
-    href: s.url,
-  })),
-]
-
-function ConnectGlyph({ short }: { short: string }) {
-  if (short === 'GH') return <GithubIcon size={18} />
-  if (short === 'in') return <LinkedinIcon size={18} />
-  return <span className="mono" style={{ fontSize: 13, fontWeight: 700 }}>{short}</span>
-}
+/** Link rows in "Elsewhere". Email and Discord are rendered separately above them. */
+const CONNECT = socials.map((s) => ({ icon: s.icon, label: s.label, href: s.url }))
 
 export default function Contact() {
   const formRef = useRef<HTMLFormElement>(null)
   const [status, setStatus] = useState<Status>('idle')
   const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' })
+  const [emailCopied, copyEmail] = useCopy()
+  const [discordCopied, copyDiscord] = useCopy()
 
   const change = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setForm((f) => ({ ...f, [e.target.name]: e.target.value }))
@@ -138,27 +128,53 @@ export default function Contact() {
               <div className="panel-solid" style={{ flex: 1, padding: 28 }}>
                 <div style={{ fontSize: 17, fontWeight: 600 }}>Elsewhere</div>
                 <div className="flex flex-col" style={{ gap: 6, marginTop: 18 }}>
+                  {/* Email: a bare mailto does nothing without a mail app, so offer all three routes. */}
+                  <div className="connect-row" style={{ alignItems: 'flex-start' }}>
+                    <span className="tile" style={{ width: 46, height: 46 }} aria-hidden="true">
+                      <span className="mono" style={{ fontSize: 13, fontWeight: 700 }}>@</span>
+                    </span>
+                    <span style={{ minWidth: 0, flex: 1 }}>
+                      <span style={{ display: 'block', fontWeight: 600, fontSize: 16 }}>Email</span>
+                      <span style={{ display: 'block', fontSize: 13, color: 'var(--mute)', marginTop: 2, overflowWrap: 'anywhere' }}>{contactEmail}</span>
+                      <span className="flex flex-wrap" style={{ gap: 6, marginTop: 10 }}>
+                        <a className="connect-action" href={emailLinks.gmail} target="_blank" rel="noopener noreferrer">Gmail ↗</a>
+                        <a className="connect-action" href={emailLinks.mailto}>Mail app</a>
+                        <button className="connect-action" onClick={() => copyEmail(contactEmail)} aria-live="polite">
+                          {emailCopied ? 'Copied ✓' : 'Copy'}
+                        </button>
+                      </span>
+                    </span>
+                  </div>
+
+                  <button
+                    className="connect-row tint-hover"
+                    onClick={() => copyDiscord(discordUsername)}
+                    aria-label={`Copy Discord username ${discordUsername}`}
+                  >
+                    <span className="tile" style={{ width: 46, height: 46 }} aria-hidden="true"><DiscordIcon size={18} /></span>
+                    <span style={{ minWidth: 0, flex: 1, textAlign: 'left' }}>
+                      <span style={{ display: 'block', fontWeight: 600, fontSize: 16 }}>Discord</span>
+                      <span style={{ display: 'block', fontSize: 13, color: 'var(--mute)', marginTop: 2 }}>{discordUsername}</span>
+                    </span>
+                    <span className="mono" style={{ fontSize: 12, color: 'var(--acc)' }} aria-live="polite">
+                      {discordCopied ? 'Copied ✓' : 'Copy'}
+                    </span>
+                  </button>
+
                   {CONNECT.map((c) => (
                     <a
                       key={c.label}
                       href={c.href}
-                      target={c.href.startsWith('mailto') ? undefined : '_blank'}
+                      target="_blank"
                       rel="noopener noreferrer"
-                      className="tint-hover flex items-center"
-                      style={{ gap: 16, padding: 10, margin: '0 -10px', borderRadius: 14, color: 'var(--ink)' }}
+                      className="connect-row tint-hover"
+                      aria-label={`${c.label} (opens in a new tab)`}
                     >
-                      <span className="tile" style={{ width: 46, height: 46 }}>
-                        <ConnectGlyph short={c.short} />
+                      <span className="tile" style={{ width: 46, height: 46 }} aria-hidden="true">
+                        <SocialIcon icon={c.icon} />
                       </span>
-                      <span style={{ minWidth: 0, flex: 1 }}>
-                        <span style={{ display: 'block', fontWeight: 600, fontSize: 16 }}>{c.label}</span>
-                        {c.sub && (
-                          <span style={{ display: 'block', fontSize: 13, color: 'var(--mute)', marginTop: 2, overflowWrap: 'anywhere' }}>
-                            {c.sub}
-                          </span>
-                        )}
-                      </span>
-                      <span style={{ color: 'var(--acc)' }}>↗</span>
+                      <span style={{ minWidth: 0, flex: 1, fontWeight: 600, fontSize: 16 }}>{c.label}</span>
+                      <span style={{ color: 'var(--acc)' }} aria-hidden="true">↗</span>
                     </a>
                   ))}
                 </div>

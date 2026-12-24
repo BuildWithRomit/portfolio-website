@@ -1,6 +1,7 @@
-import { GithubIcon, LinkedinIcon } from '@/components/icons'
+import { SocialIcon } from '@/components/icons'
+import { DiscordButton, EmailMenu } from '@/components/ContactActions'
 import StatsStrip from '@/components/StatsStrip'
-import { socials, contactEmail, resumeUrl, experiences } from '@/data/portfolio'
+import { socials, resumeUrl, experiences } from '@/data/portfolio'
 import { scrollToId } from '@/lib/sections'
 import avif1280 from '@/assets/portrait/portrait-1280.avif'
 import avif800 from '@/assets/portrait/portrait-800.avif'
@@ -10,12 +11,6 @@ import jpg1280 from '@/assets/portrait/portrait-1280.jpg'
 
 /** The rendered photo is at most ~600px wide on desktop and full width on phones. */
 const SIZES = '(max-width: 960px) 100vw, 600px'
-
-function SocialGlyph({ icon }: { icon: string }) {
-  if (icon === 'github') return <GithubIcon size={18} />
-  if (icon === 'linkedin') return <LinkedinIcon size={18} />
-  return <span className="mono" style={{ fontSize: 12, fontWeight: 700 }} aria-hidden="true">&lt;/&gt;</span>
-}
 
 /**
  * Desktop: pitch on the left, landscape portrait on the right, stats across
@@ -68,12 +63,11 @@ export default function Hero() {
         <div className="hero-socials">
           {socials.map((s) => (
             <a key={s.label} href={s.url} target="_blank" rel="noopener noreferrer" title={s.label} aria-label={`${s.label} (opens in a new tab)`} className="icon-btn">
-              <SocialGlyph icon={s.icon} />
+              <SocialIcon icon={s.icon} />
             </a>
           ))}
-          <a href={`mailto:${contactEmail}`} title="Email" aria-label={`Email ${contactEmail}`} className="icon-btn">
-            <span className="mono" style={{ fontSize: 15, fontWeight: 700 }} aria-hidden="true">@</span>
-          </a>
+          <DiscordButton />
+          <EmailMenu />
         </div>
       </div>
 
@@ -94,7 +88,7 @@ export default function Hero() {
         </picture>
         {current && (
           <figcaption className="hero-caption">
-            <span className="mono" style={{ fontSize: 10, fontWeight: 500, letterSpacing: '0.16em', color: 'var(--mute)', textTransform: 'uppercase' }}>
+            <span className="mono hero-caption-eyebrow" style={{ fontSize: 10, fontWeight: 500, letterSpacing: '0.16em', color: 'var(--mute)', textTransform: 'uppercase' }}>
               Currently
             </span>
             {current.url ? (

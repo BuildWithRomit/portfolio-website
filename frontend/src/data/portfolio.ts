@@ -134,13 +134,23 @@ export const stats = [
 ]
 
 export const contactEmail = 'reach2romit.cs@gmail.com'
+/** Ways to start an email to `contactEmail`. A bare mailto: does nothing on a
+ *  computer with no mail app set up, so the site always offers Gmail and copy too. */
+export const emailLinks = {
+  gmail: `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(contactEmail)}`,
+  mailto: `mailto:${contactEmail}`,
+}
 export const resumeUrl = 'https://drive.google.com/file/d/1EwdzD5WBX8viqvfeVXDhjgR7yuNIgqh4/view?usp=drive_link'
 
 export const socials = [
   { label: 'GitHub',   url: 'https://github.com/BuildWithRomit/',                  icon: 'github'   },
   { label: 'LinkedIn', url: 'https://linkedin.com/in/romit-pal-3001a4217/',  icon: 'linkedin' },
   { label: 'LeetCode', url: 'https://leetcode.com/u/CodeWIthRio/',            icon: 'code'     },
+  { label: 'Strava',   url: 'https://strava.app.link/wvni2nFR78b',            icon: 'strava'   },
 ]
+
+/** Discord has no public profile URL for a username, so the site copies it instead of linking. */
+export const discordUsername = 'async.await._'
 
 /** Stack groups, as shown in the Stack section and by the terminal's `stack`. */
 export const stack = [
