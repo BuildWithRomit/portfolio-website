@@ -147,10 +147,9 @@ export const socials = [
   { label: 'LinkedIn', url: 'https://linkedin.com/in/romit-pal-3001a4217/',  icon: 'linkedin' },
   { label: 'LeetCode', url: 'https://leetcode.com/u/CodeWIthRio/',            icon: 'code'     },
   { label: 'Strava',   url: 'https://strava.app.link/wvni2nFR78b',            icon: 'strava'   },
+  // Discord profile links need the numeric user ID; the username is shown beside it.
+  { label: 'Discord',  url: 'https://discord.com/users/738099665639309354', icon: 'discord', handle: 'async.await._' },
 ]
-
-/** Discord has no public profile URL for a username, so the site copies it instead of linking. */
-export const discordUsername = 'async.await._'
 
 /** Stack groups, as shown in the Stack section and by the terminal's `stack`. */
 export const stack = [

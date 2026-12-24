@@ -667,22 +667,6 @@ textarea.form-input { line-height: 1.6; resize: vertical; }
 }
 /* On phones the @ is the last icon in a row near the right edge; open leftwards. */
 @media (max-width: 767px) { .pop-menu { left: auto; right: 0; } }
-.copied-tip {
-  position: absolute;
-  bottom: calc(100% + 8px);
-  left: 50%;
-  transform: translateX(-50%);
-  white-space: nowrap;
-  font: 500 12px 'JetBrains Mono', monospace;
-  color: var(--acc-ink);
-  background: var(--acc);
-  padding: 5px 9px;
-  border-radius: 8px;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.2s;
-}
-.copied-tip.show { opacity: 1; }
 .connect-row {
   display: flex;
   align-items: center;
@@ -713,7 +697,6 @@ div.connect-row { cursor: default; }
 }
 .connect-action:hover { border-color: var(--acc-line); color: var(--acc); }
 @media (hover: none), (pointer: coarse) { .connect-action { min-height: 44px; } }
-@media (prefers-reduced-motion: reduce) { .copied-tip { transition: none; } }
 
 /* ─── Music ─── */
 .music {

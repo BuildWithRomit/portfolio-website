@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { DiscordIcon } from '@/components/icons'
-import { contactEmail, discordUsername, emailLinks } from '@/data/portfolio'
+import { contactEmail, emailLinks } from '@/data/portfolio'
 import { useCopy } from '@/hooks/useCopy'
 
 /**
@@ -61,26 +60,6 @@ export function EmailMenu() {
           </button>
         </div>
       )}
-    </div>
-  )
-}
-
-/** Discord usernames have no public profile URL, so the button copies the handle. */
-export function DiscordButton() {
-  const [copied, copy] = useCopy()
-  return (
-    <div className="pop-anchor">
-      <button
-        onClick={() => copy(discordUsername)}
-        className="icon-btn"
-        title={`Discord: ${discordUsername} (click to copy)`}
-        aria-label={`Copy Discord username ${discordUsername}`}
-      >
-        <DiscordIcon size={18} />
-      </button>
-      <span className={`copied-tip${copied ? ' show' : ''}`} role="status" aria-live="polite">
-        {copied ? `Copied ${discordUsername}` : ''}
-      </span>
     </div>
   )
 }

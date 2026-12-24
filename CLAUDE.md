@@ -136,7 +136,7 @@ The square app icons remain for `apple-touch-icon` and the manifest, because iOS
 
 ### Contact links
 
-Never use a bare `mailto:` as the only way to email. It silently does nothing on a computer with no mail app configured (the owner's own PC routes `mailto:` to Chrome). The hero's "@" is `EmailMenu` in [`ContactActions.tsx`](frontend/src/components/ContactActions.tsx) — Gmail compose, mail app, copy address — and the Contact email row offers the same three (`emailLinks` in `portfolio.ts`). Discord has no profile URL for a username, so `DiscordButton` and the Discord row copy `discordUsername` instead of linking. `socials` entries render through `SocialIcon` in `icons.tsx`.
+Never use a bare `mailto:` as the only way to email. It silently does nothing on a computer with no mail app configured (the owner's own PC routes `mailto:` to Chrome). The hero's "@" is `EmailMenu` in [`ContactActions.tsx`](frontend/src/components/ContactActions.tsx) — Gmail compose, mail app, copy address — and the Contact email row offers the same three (`emailLinks` in `portfolio.ts`). Discord is an ordinary `socials` entry: profile links need the numeric user ID (`discord.com/users/<id>`), not the username, which is kept as `handle` and shown in the Contact row. `socials` entries render through `SocialIcon` in `icons.tsx`.
 
 ### Email
 

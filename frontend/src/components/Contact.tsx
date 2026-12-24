@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { Reveal } from '@/components/Section'
-import { DiscordIcon, SocialIcon } from '@/components/icons'
-import { contactEmail, discordUsername, emailLinks, socials, location } from '@/data/portfolio'
+import { SocialIcon } from '@/components/icons'
+import { contactEmail, emailLinks, socials, location } from '@/data/portfolio'
 import { useCopy } from '@/hooks/useCopy'
 import { stageLabel } from '@/lib/sections'
 
@@ -14,15 +14,14 @@ const ENDPOINT = 'https://api.web3forms.com/submit'
 
 type Status = 'idle' | 'loading' | 'success' | 'error'
 
-/** Link rows in "Elsewhere". Email and Discord are rendered separately above them. */
-const CONNECT = socials.map((s) => ({ icon: s.icon, label: s.label, href: s.url }))
+/** Link rows in "Elsewhere", after the email row. `handle` (Discord's username) shows under the label. */
+const CONNECT = socials.map((s) => ({ icon: s.icon, label: s.label, href: s.url, handle: 'handle' in s ? s.handle : '' }))
 
 export default function Contact() {
   const formRef = useRef<HTMLFormElement>(null)
   const [status, setStatus] = useState<Status>('idle')
   const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' })
   const [emailCopied, copyEmail] = useCopy()
-  const [discordCopied, copyDiscord] = useCopy()
 
   const change = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setForm((f) => ({ ...f, [e.target.name]: e.target.value }))
@@ -146,21 +145,6 @@ export default function Contact() {
                     </span>
                   </div>
 
-                  <button
-                    className="connect-row tint-hover"
-                    onClick={() => copyDiscord(discordUsername)}
-                    aria-label={`Copy Discord username ${discordUsername}`}
-                  >
-                    <span className="tile" style={{ width: 46, height: 46 }} aria-hidden="true"><DiscordIcon size={18} /></span>
-                    <span style={{ minWidth: 0, flex: 1, textAlign: 'left' }}>
-                      <span style={{ display: 'block', fontWeight: 600, fontSize: 16 }}>Discord</span>
-                      <span style={{ display: 'block', fontSize: 13, color: 'var(--mute)', marginTop: 2 }}>{discordUsername}</span>
-                    </span>
-                    <span className="mono" style={{ fontSize: 12, color: 'var(--acc)' }} aria-live="polite">
-                      {discordCopied ? 'Copied ✓' : 'Copy'}
-                    </span>
-                  </button>
-
                   {CONNECT.map((c) => (
                     <a
                       key={c.label}
@@ -173,7 +157,12 @@ export default function Contact() {
                       <span className="tile" style={{ width: 46, height: 46 }} aria-hidden="true">
                         <SocialIcon icon={c.icon} />
                       </span>
-                      <span style={{ minWidth: 0, flex: 1, fontWeight: 600, fontSize: 16 }}>{c.label}</span>
+                      <span style={{ minWidth: 0, flex: 1 }}>
+                        <span style={{ display: 'block', fontWeight: 600, fontSize: 16 }}>{c.label}</span>
+                        {c.handle && (
+                          <span style={{ display: 'block', fontSize: 13, color: 'var(--mute)', marginTop: 2 }}>{c.handle}</span>
+                        )}
+                      </span>
                       <span style={{ color: 'var(--acc)' }} aria-hidden="true">↗</span>
                     </a>
                   ))}

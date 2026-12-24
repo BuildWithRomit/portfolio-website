@@ -1,5 +1,5 @@
 import { SocialIcon } from '@/components/icons'
-import { DiscordButton, EmailMenu } from '@/components/ContactActions'
+import { EmailMenu } from '@/components/ContactActions'
 import StatsStrip from '@/components/StatsStrip'
 import { socials, resumeUrl, experiences } from '@/data/portfolio'
 import { scrollToId } from '@/lib/sections'
@@ -66,7 +66,6 @@ export default function Hero() {
               <SocialIcon icon={s.icon} />
             </a>
           ))}
-          <DiscordButton />
           <EmailMenu />
         </div>
       </div>
