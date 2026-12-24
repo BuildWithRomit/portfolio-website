@@ -1,13 +1,16 @@
 import Section from '@/components/Section'
 import { projects } from '@/data/portfolio'
-import { useTheme } from '@/context/theme'
+
+// The mark's on-dark variant paints the rocket #EDF2FA, which disappears
+// against the light-mode plate, so the fallback follows the theme. Both are
+// rendered and CSS shows one (.only-dark / .only-light), so the pre-rendered
+// HTML is right for either theme before React hydrates.
+const MARKS = [
+  { src: '/svg/romitx-mark-on-dark.svg', className: 'only-dark' },
+  { src: '/svg/romitx-mark-on-light.svg', className: 'only-light' },
+]
 
 export default function Projects() {
-  // The mark's on-dark variant paints the rocket #EDF2FA, which disappears
-  // against the light-mode plate, so the fallback follows the theme.
-  const { theme } = useTheme()
-  const mark = theme === 'dark' ? '/svg/romitx-mark-on-dark.svg' : '/svg/romitx-mark-on-light.svg'
-
   return (
     <Section id="projects" title="Selected work.">
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,460px),1fr))', gap: 20 }}>
@@ -48,19 +51,23 @@ export default function Projects() {
                     }}
                   />
                 ) : (
-                  <img
-                    src={mark}
-                    alt=""
-                    aria-hidden="true"
-                    loading="lazy"
-                    decoding="async"
-                    style={{
-                      width: 'clamp(76px,16%,104px)',
-                      aspectRatio: '1',
-                      objectFit: 'contain',
-                      opacity: 0.4,
-                    }}
-                  />
+                  MARKS.map((m) => (
+                    <img
+                      key={m.src}
+                      src={m.src}
+                      className={m.className}
+                      alt=""
+                      aria-hidden="true"
+                      loading="lazy"
+                      decoding="async"
+                      style={{
+                        width: 'clamp(76px,16%,104px)',
+                        aspectRatio: '1',
+                        objectFit: 'contain',
+                        opacity: 0.4,
+                      }}
+                    />
+                  ))
                 )}
                 <div
                   className="mono flex justify-end"

@@ -1,19 +1,16 @@
 import { Reveal } from '@/components/Section'
 import { stageLabel } from '@/lib/sections'
-import { education, experiences, location, patents, projects } from '@/data/portfolio'
+import { experiences, location, patents } from '@/data/portfolio'
 
 const current = experiences.find((e) => e.current)
-const shipped = projects.filter((p) => p.live.includes('play.google.com')).length
 
-/** Label/value pairs for the "at a glance" card — derived from the data so it can't drift. */
+/** Label/value pairs for the "at a glance" card — derived from the data where possible so it can't drift. */
 const FACTS: { label: string; value: string }[] = [
   { label: 'Role', value: current ? current.role.split(' — ')[0] : 'Software Engineer' },
-  { label: 'Company', value: current ? current.company.replace(/\s+Pvt\.?\s*Ltd\.?$/i, '') : '—' },
-  { label: 'Focus', value: 'Voice AI · LLM systems · Backend' },
-  { label: 'Shipped', value: `${shipped} apps live on Google Play` },
-  { label: 'Research', value: `${patents.length} patents filed · Springer publication` },
-  { label: 'Education', value: `B.Tech CSE (AI & ML) · CGPA ${education.cgpa.split(' ')[0]}` },
-  { label: 'Based in', value: location.label },
+  { label: 'Company', value: current?.company ?? '—' },
+  { label: 'Focus', value: 'Backend · AI · Mobile' },
+  { label: 'Research', value: `${patents.length} patent applications · Springer publication` },
+  { label: 'Location', value: location.label },
 ]
 
 export default function About() {
@@ -25,16 +22,12 @@ export default function About() {
     >
       <Reveal>
         <div className="stage">{stageLabel('about')}</div>
-        <h2 className="section-title">Software that listens, reasons and talks back.</h2>
-        <p style={{ fontSize: 17, lineHeight: 1.75, color: 'var(--mute)', margin: '24px 0 0', maxWidth: 540, textWrap: 'pretty' }}>
-          I&apos;m a Software Development Engineer and Full Stack AI Engineer focused on real-time voice AI
-          and LLM-powered systems. At Leap91 Technologies I build the backend and voice pipeline for
-          Crewgle AI — sub-500ms conversational latency, RAG-powered assistants, and a fully local
-          speech-to-speech stack for offline enterprise deployments.
-        </p>
-        <p style={{ fontSize: 17, lineHeight: 1.75, color: 'var(--mute)', margin: '18px 0 0', maxWidth: 540, textWrap: 'pretty' }}>
-          I take ownership end to end, from API design and data modelling to deployment, and I care
-          about the details that make AI products feel fast and dependable in production.
+        <h2 className="section-title">I take products from idea to production.</h2>
+        <p style={{ fontSize: 17, lineHeight: 1.7, color: 'var(--body)', margin: '24px 0 0', maxWidth: 560, textWrap: 'pretty' }}>
+          I&apos;m a software engineer at Leap91, working across backend, AI and mobile. I&apos;m the sole
+          developer of two live voice AI apps, and I build the backend and voice pipeline for Crewgle AI,
+          an AI recruitment platform. I own the work end to end: API design, data modelling, deployment
+          and fixing what breaks in production.
         </p>
       </Reveal>
 

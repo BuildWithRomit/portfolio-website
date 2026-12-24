@@ -5,9 +5,7 @@ import { usePathScroll } from '@/hooks/usePathScroll'
 import { SECTION_IDS } from '@/lib/sections'
 import Navbar         from '@/components/Navbar'
 import Hero           from '@/components/Hero'
-import StatsStrip     from '@/components/StatsStrip'
 import About          from '@/components/About'
-import Services       from '@/components/Services'
 import TechArsenal    from '@/components/TechArsenal'
 import Experience     from '@/components/Experience'
 import Education      from '@/components/Education'
@@ -44,11 +42,9 @@ function Page() {
       <Navbar onOpenPalette={() => setPaletteOpen(true)} />
       <main>
         <Hero />
-        <StatsStrip />
         <About />
         <Experience />
         <Projects />
-        <Services />
         <TechArsenal />
         <Research />
         <Education />

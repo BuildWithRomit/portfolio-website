@@ -1,28 +1,19 @@
 import { stats } from '@/data/portfolio'
 
-/** The four headline numbers directly under the hero. */
-export default function StatsStrip() {
+/**
+ * The headline numbers. Rendered inside the hero (see Hero.tsx), where CSS
+ * places it full width under both columns on desktop and between the copy
+ * and the photo on narrow screens.
+ */
+export default function StatsStrip({ className }: { className?: string }) {
   return (
-    <section className="shell" style={{ padding: '8px 24px 64px' }}>
-      <div
-        className="panel"
-        style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(200px,1fr))', overflow: 'hidden' }}
-      >
-        {stats.map((s, i) => (
-          <div
-            key={s.label}
-            style={{
-              padding: '24px 26px',
-              // No divider after the last cell; the wrap point moves with the
-              // grid, so a right border on every cell is the closest we get.
-              borderRight: i === stats.length - 1 ? 'none' : '1px solid var(--line)',
-            }}
-          >
-            <div className="display" style={{ fontSize: 36 }}>{s.value}</div>
-            <div style={{ fontSize: 14, color: 'var(--mute)', marginTop: 8 }}>{s.label}</div>
-          </div>
-        ))}
-      </div>
-    </section>
+    <dl className={`panel stats ${className ?? ''}`} style={{ margin: 0 }}>
+      {stats.map((s) => (
+        <div key={s.label} className="stat">
+          <dt className="stat-label" style={{ order: 2 }}>{s.label}</dt>
+          <dd className="display stat-value" style={{ margin: 0, order: 1 }}>{s.value}</dd>
+        </div>
+      ))}
+    </dl>
   )
 }

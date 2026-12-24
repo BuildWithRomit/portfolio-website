@@ -4,13 +4,16 @@ import bibleverseIcon from '@/assets/bibleverse-icon.png'
 export const experiences = [
   {
     period: 'Jan 2026 – Present',
-    company: 'Leap91 Technologies Pvt. Ltd.',
+    company: 'Leap91 Solutions Pvt. Ltd.',
+    /** Used where space is tight: the hero caption and the About card. */
+    shortCompany: 'Leap91 Solutions',
+    url: 'https://leap91.com',
     role: 'Software Development Engineer — Full Stack AI Engineer',
     location: 'Pune, Maharashtra (Remote)',
     current: true,
     bullets: [
       'Built core backend for Crewgle AI with modular REST APIs (Python + FastAPI)',
-      'Engineered production real-time conversational AI voice pipeline achieving sub-500ms latency',
+      'Engineered a production real-time conversational AI voice pipeline',
       'Designed RAG-powered voice assistant using LangChain + FAISS for intelligent document retrieval',
       'Shipped fully local Speech-to-Speech stack for offline enterprise deployments using Ollama + Whisper',
       'Integrated WebRTC video infra for concurrent AI–human interview sessions with lifecycle management and Docker-based horizontal scaling',
@@ -19,6 +22,8 @@ export const experiences = [
   {
     period: 'Jul 2025 – Dec 2025',
     company: 'SigiloTech',
+    shortCompany: 'SigiloTech',
+    url: '',
     role: 'Software Engineer Intern — Backend Developer',
     location: 'Kolkata, West Bengal (On-site)',
     current: false,
@@ -120,12 +125,12 @@ export const music = [
   { title: 'Smells Like Teen Spirit', artist: 'Nirvana',      spotifyId: '5ghIJDpPoe3CfHMGu71E6T' },
 ]
 
-/** The four headline numbers in the strip under the hero. */
+/** Headline numbers in the strip under the hero. Only figures that are
+ *  verified belong here — no estimates, no unmeasured benchmarks. */
 export const stats = [
-  { value: '<500ms', label: 'Voice AI latency in production' },
+  { value: '1,000+', label: 'Active users' },
   { value: '2',      label: 'Apps live on Google Play' },
-  { value: '2',      label: 'Patents filed' },
-  { value: '9.5',    label: 'CGPA · B.Tech CSE (AI & ML)' },
+  { value: '9.5',    label: 'CGPA, B.Tech CSE (AI & ML)' },
 ]
 
 export const contactEmail = 'reach2romit.cs@gmail.com'
@@ -146,33 +151,6 @@ export const stack = [
   { title: 'FRONTEND',  items: ['React', 'Flutter', 'Next.js', 'Tailwind'] },
   { title: 'DATA',      items: ['PostgreSQL', 'MongoDB', 'MSSQL', 'FAISS', 'Pinecone', 'Qdrant'] },
   { title: 'INFRA',     items: ['Docker', 'Azure', 'Cloudflare', 'Git / CI'] },
-]
-
-export const services = [
-  {
-    icon: '◉',
-    title: 'Voice AI agents',
-    description: 'Real-time voice assistants and phone agents with low-latency speech in and out.',
-    tags: ['STT', 'TTS', 'WebRTC'],
-  },
-  {
-    icon: '✦',
-    title: 'LLM features',
-    description: 'RAG, tool-calling agents and evals that make LLMs reliable inside your product.',
-    tags: ['RAG', 'Agents', 'Evals'],
-  },
-  {
-    icon: '▲',
-    title: 'Full-stack web apps',
-    description: 'Fast, polished web apps from database to UI, built to scale with your users.',
-    tags: ['React', 'Next.js', 'Node'],
-  },
-  {
-    icon: '⌘',
-    title: 'Backend & APIs',
-    description: 'Clean, documented APIs and real-time infrastructure your team can build on.',
-    tags: ['Python', 'FastAPI', 'WebSockets'],
-  },
 ]
 
 export const location = { label: 'Kolkata, West Bengal, India', coords: '22.57°N · 88.36°E' }

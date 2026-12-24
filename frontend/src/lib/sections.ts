@@ -19,12 +19,11 @@ export const SECTIONS: readonly SectionDef[] = [
   { id: 'about',      label: 'About',      stage: '01' },
   { id: 'experience', label: 'Experience', stage: '02' },
   { id: 'projects',   label: 'Projects',   stage: '03' },
-  { id: 'services',   label: 'Services',   stage: '04' },
-  { id: 'stack',      label: 'Stack',      stage: '05' },
-  { id: 'research',   label: 'Research',   stage: '06' },
-  { id: 'education',  label: 'Education',  stage: '07' },
-  { id: 'music',      label: 'Music',      stage: '08' },
-  { id: 'contact',    label: 'Contact',    stage: '09' },
+  { id: 'stack',      label: 'Stack',      stage: '04' },
+  { id: 'research',   label: 'Research',   stage: '05' },
+  { id: 'education',  label: 'Education',  stage: '06' },
+  { id: 'music',      label: 'Music',      stage: '07' },
+  { id: 'contact',    label: 'Contact',    stage: '08' },
 ] as const
 
 /** Links shown in the pill nav. Contact has its own button; Education and Music
@@ -46,5 +45,10 @@ export function stageLabel(id: string): string {
 export function scrollToId(id: string) {
   const el = document.getElementById(id)
   if (!el) return
-  window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 80, behavior: 'smooth' })
+  window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 80, behavior: scrollBehavior() })
+}
+
+/** Smooth scrolling, unless the visitor has asked for reduced motion. */
+export function scrollBehavior(): ScrollBehavior {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
 }

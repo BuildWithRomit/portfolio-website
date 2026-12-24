@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion'
+import { useEffect, useRef } from 'react'
 import { stageLabel } from '@/lib/sections'
 
 /**
@@ -7,6 +7,15 @@ import { stageLabel } from '@/lib/sections'
  *
  * Sections deliberately have no background of their own — the backdrop canvas
  * behind them is the page background, and an opaque section would hide it.
+ */
+
+/**
+ * Fades its children up once, the first time they scroll into view.
+ *
+ * The page is pre-rendered, so the hidden state is never in the HTML: it is
+ * added here, after hydration, and only to elements that start below the
+ * fold. Without JavaScript, with reduced motion, or above the fold, content
+ * is simply visible.
  */
 export function Reveal({
   children,
@@ -19,17 +28,34 @@ export function Reveal({
   className?: string
   style?: React.CSSProperties
 }) {
+  const ref = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const el = ref.current
+    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (el.getBoundingClientRect().top < window.innerHeight) return
+
+    el.classList.add('reveal-pending')
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return
+        el.classList.remove('reveal-pending')
+        io.disconnect()
+      },
+      { rootMargin: '0px 0px -8% 0px' },
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+
   return (
-    <motion.div
-      className={className}
-      style={style}
-      initial={{ opacity: 0, y: 14 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.1 }}
-      transition={{ duration: 0.6, delay, ease: [0.16, 1, 0.3, 1] }}
+    <div
+      ref={ref}
+      className={className ? `reveal ${className}` : 'reveal'}
+      style={delay ? { ...style, transitionDelay: `${delay}s` } : style}
     >
       {children}
-    </motion.div>
+    </div>
   )
 }
 

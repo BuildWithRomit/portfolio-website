@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTheme } from '@/context/theme'
-import { SECTIONS, scrollToId } from '@/lib/sections'
+import { SECTIONS, scrollToId, scrollBehavior } from '@/lib/sections'
 import { resumeUrl } from '@/data/portfolio'
 
 interface Command {
@@ -30,7 +30,7 @@ export default function CommandPalette({ onClose }: { onClose: () => void }) {
       {
         label: 'Back to top',
         kind: 'ACTION',
-        run: () => window.scrollTo({ top: 0, behavior: 'smooth' }),
+        run: () => window.scrollTo({ top: 0, behavior: scrollBehavior() }),
       },
       {
         label: theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode',

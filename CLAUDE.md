@@ -17,7 +17,7 @@ Monorepo with two independent sub-projects:
 
 ```bash
 npm run dev        # Vite dev server at http://localhost:5173
-npm run build      # tsc -b (type-check) then vite build → dist/
+npm run build      # tsc -b, vite build → dist/, SSR build, then pre-render into dist/index.html
 npm run lint       # ESLint (flat config, ignores dist/)
 npm run preview    # serve the built dist/
 npx tsc -b         # type-check only, without building
@@ -38,13 +38,28 @@ uvicorn app.main:app --reload    # http://localhost:8000
 
 No router. `App.tsx` wraps everything in `ThemeProvider`, renders the `Backdrop` canvas, then stacks every section in one page:
 
-`Navbar → Hero → StatsStrip → About → Experience → Projects → Services → TechArsenal → Research → Education → Music → Contact → Footer → CommandPalette`
+`Navbar → Hero (incl. StatsStrip) → About → Experience → Projects → TechArsenal → Research → Education → Music → Contact → Footer → CommandPalette`
+
+There is deliberately **no Services section** — it made the site read as a freelancer's. `/services` stays in `vercel.json` only so old links land on the page.
 
 The audience is hiring managers, founders and prospective clients, so the design is deliberately **professional and restrained**: deep navy with an ember accent, Archivo (run at `font-stretch: 108%`, sentence case) for headings and JetBrains Mono for small labels. Proof comes first (Experience and Projects right after About). It started life as a gamified "Mission RX-01" launch theme (rockets, orbiting satellites, a flight HUD, a terminal, particle bursts); all of that was removed in Dec 2026 — don't reintroduce it. The original reference build lives in `export/` (untracked).
 
-The hero is two columns — pitch on the left, the landscape portrait `assets/portfolioDp.jpeg` on the right in a 4:3 rounded frame (16:10 when stacked below 960px), with a "Currently" caption chip derived from the current `experiences` entry. Layout is in `.hero-grid` / `.hero-photo` in `index.css`.
+The hero is a grid (`.hero*` rules in `index.css`): on desktop the pitch is left, the landscape portrait right, and `StatsStrip` spans both columns beneath. Below 960px it stacks as copy → stats → photo (also the DOM order), and below 768px spacing is compressed so heading, both buttons and stats fit on a 390×844 screen. The hero copy was dictated by the owner word for word — don't paraphrase it.
 
-**[`frontend/src/lib/sections.ts`](frontend/src/lib/sections.ts) is the single source of truth for section ids, labels and numbering.** It exports `SECTIONS`, `NAV_SECTIONS`/`NAV_IDS` (nav links — everything except Contact, Education and Music), `SECTION_IDS` (for `usePathScroll`), `stageLabel()` (the "02 — Experience" eyebrow) and `scrollToId()`. The nav, the command palette and the eyebrow numbers all read from it, so adding a section means editing this file and `frontend/vercel.json`. **Reordering also means reordering the JSX in `App.tsx`**, which renders sections explicitly.
+The portrait ships as `assets/portrait/portrait-{800,1280}.{avif,webp}` plus a 1280 JPEG fallback in a `<picture>`; `assets/portfolioDp.jpeg` is the 1600×900 source they were generated from (with Pillow) and is not imported.
+
+**Every figure on the site must be verified by the owner.** The "<500ms latency" claim was removed because it had not been measured in production; don't reintroduce it or add unconfirmed numbers. The employer is **Leap91 Solutions Pvt. Ltd.** (`shortCompany: 'Leap91 Solutions'`), matching LinkedIn.
+
+All content — header, sections, footer — sits in one 1200px column: `--container` in `index.css`, used by `.shell`, `.container` and `.hero`.
+
+### Pre-rendering and hydration
+
+`npm run build` renders the app to HTML at build time: an SSR build of [`src/entry-server.tsx`](frontend/src/entry-server.tsx) into `dist-ssr/`, then [`scripts/prerender.mjs`](frontend/scripts/prerender.mjs) injects it into `dist/index.html` (and fails the build if any `/assets/` URL in the markup is missing from `dist/`). `main.tsx` hydrates when `#root` has children and renders from scratch otherwise (the dev server). Consequences for any component:
+
+- **Render must be identical on the server and in the browser.** Never read `window`, `localStorage`, the viewport size or the theme during render. Responsive layout is CSS media queries (the header has no width state); theme-dependent markup renders both variants and CSS hides one (`.icon-sun`/`.icon-moon`, `.only-dark`/`.only-light`).
+- Browser-only work goes in effects. `ThemeProvider`'s initial state may differ from the server's `'dark'`, which is fine only because nothing renders from it until the user acts.
+
+**[`frontend/src/lib/sections.ts`](frontend/src/lib/sections.ts) is the single source of truth for section ids, labels and numbering.** It exports `SECTIONS`, `NAV_SECTIONS`/`NAV_IDS` (desktop nav links — everything except Contact, Education and Music; the menu lists all but Contact), `SECTION_IDS` (for `usePathScroll`), `stageLabel()` (the "02 — Experience" eyebrow), `scrollToId()` and `scrollBehavior()` (smooth unless reduced motion). The nav, the command palette and the eyebrow numbers all read from it, so adding a section means editing this file and `frontend/vercel.json`. **Reordering also means reordering the JSX in `App.tsx`**, which renders sections explicitly.
 
 Most sections render through [`Section.tsx`](frontend/src/components/Section.tsx), which supplies the `<section id>` anchor, the `.shell` max-width frame, the stage eyebrow and the scroll reveal. `About`, `Education`, `Contact` and `Hero` lay themselves out and use the exported `Reveal` directly.
 
@@ -54,13 +69,19 @@ Most sections render through [`Section.tsx`](frontend/src/components/Section.tsx
 
 [`frontend/src/scene/Backdrop.tsx`](frontend/src/scene/Backdrop.tsx) is the fixed full-viewport canvas behind every section: a pre-rendered nebula wash and a sparse static starfield in dark mode, a soft daylight gradient in light mode. Nothing animates on its own — the only motion is a gentle scroll parallax, and it redraws only on scroll, resize or theme change (no idle `requestAnimationFrame` loop). There is no longer a scene context, `useFrame`, particle system or pointer effect; keep it that way unless motion is genuinely needed.
 
-The only other motion on the page: the shared fade-in in `Section.tsx` (`Reveal`, 0.6s, 14px), hover states in `index.css`, the brand mark's spin on hover, the pulsing availability dot, and the theme-toggle circle wipe.
+The only other motion on the page: the shared fade-in in `Section.tsx`, hover states in `index.css`, the brand mark's spin on hover, the pulsing availability dot, and the theme-toggle circle wipe. All of it is disabled under `prefers-reduced-motion`.
+
+`Reveal` is CSS, not framer-motion (which was removed): after hydration it adds `.reveal-pending` only to elements that start below the fold, and an IntersectionObserver removes it. So the pre-rendered HTML is always fully visible — without JS, with reduced motion, and above the fold.
+
+### Header
+
+Breakpoints are CSS only (`.site-header`, `.nav-*`, `.menu-*` in `index.css`): ≥1024px shows the pill with section links; 768–1023px folds the links into a menu button; <768px is one solid sticky row (logo left, theme + menu right) with Résumé and Get in touch inside the menu. ⌘K is hidden on touch devices, and every header control is 44px on touch screens.
 
 ### Data layer
 
 All static content lives in [`frontend/src/data/portfolio.ts`](frontend/src/data/portfolio.ts): `experiences`, `education`, `patents`, `publication`, `projects`, `music`, `stats`, `statReadouts`, `stack`, `services`, `location`, `contactEmail`, `resumeUrl`, `socials`. Content-only changes go here — no component edits needed.
 
-`stats` holds the four headline numbers under the hero (static strings, no count-up). `education.achievements` is a plain string array.
+`stats` holds the headline numbers (static strings) rendered in the hero; only owner-verified figures. `education.achievements` is a plain string array.
 
 Caveat: these are plain untyped object literals. [`frontend/src/types/index.ts`](frontend/src/types/index.ts) defines interfaces that look like the contract but **nothing imports it** and several no longer match the data. Read `portfolio.ts` for the real shape; don't trust `types/index.ts`.
 
@@ -68,7 +89,7 @@ Caveat: these are plain untyped object literals. [`frontend/src/types/index.ts`]
 
 1. **Tailwind v4 utility classes** for layout primitives only (`flex`, `grid`, `flex-wrap`, `items-center`). Spacing, sizing and gaps are mostly inline, because the design uses exact pixel values from the reference build.
 2. **Inline `style={{}}` with CSS custom properties** for all colour, type and spacing (`style={{ color: 'var(--mute)', fontSize: 15 }}`). This is the dominant pattern — nearly every element mixes `className` and `style`. Follow it rather than converting to Tailwind classes.
-3. **Semantic classes in [`frontend/src/index.css`](frontend/src/index.css)**: `.shell`, `.panel`, `.panel-solid`, `.card`, `.display`, `.mono`, `.stage`, `.section-title`, `.section-sub`, `.pill`/`.pill-lg`, `.tech-tag`, `.badge`/`.badge-red|green|blue`, `.btn-primary`, `.btn-outline`, `.icon-btn`, `.tile`, `.lift`/`.lift-lg`/`.row-hover`/`.tint-hover`, `.form-input`, `.field-label`, `.hero-grid`/`.hero-photo`/`.hero-caption`, `.live-dot`. Reuse these before writing new CSS.
+3. **Semantic classes in [`frontend/src/index.css`](frontend/src/index.css)**: `.shell`, `.panel`, `.panel-solid`, `.card`, `.display`, `.mono`, `.stage`, `.section-title`, `.section-sub`, `.pill`/`.pill-lg`, `.tech-tag`, `.badge`/`.badge-red|green|blue`, `.btn-primary`, `.btn-outline`, `.icon-btn`, `.tile`, `.lift`/`.lift-lg`/`.row-hover`/`.tint-hover`, `.form-input`, `.field-label`, `.container`, `.hero*`, `.stats`/`.stat*`, `.site-header`/`.nav-*`/`.menu-*`, `.reveal`, `.only-dark`/`.only-light`, `.live-dot`. Reuse these before writing new CSS.
 
 **Tokens come in two naming layers, both on `:root`.** The short names are the design's own vocabulary and are what markup uses: `--bg`, `--bg2`, `--bg3`, `--ink`, `--mute`, `--faint`, `--line`, `--acc`, `--acc-h`, `--acc-ink`, `--acc-dim`, `--acc-line`, `--ok`, `--glow`, `--glass`, `--rocket`, `--rocket-dark`. The longer semantic names (`--accent`, `--text`, `--text-muted`, `--border`, `--bg-card`, …) are **aliases** kept so older markup keeps working. Change a value once, in the short name.
 
@@ -109,6 +130,10 @@ The PNG favicon fallbacks are the kit's own `png/favicon-32.png` and `-16.png`, 
 
 The square app icons remain for `apple-touch-icon` and the manifest, because iOS and Android crop to a square and add their own rounding.
 
+### Music
+
+[`Music.tsx`](frontend/src/components/Music.tsx) plays through Spotify's embed, driven by the **official iFrame API** (`open.spotify.com/embed/iframe-api/v1`, typed in `global.d.ts`). The controller is created once, ~800px before the section scrolls into view, and every button on the page calls it directly, so one click plays. Don't go back to swapping the iframe `src` on click: Spotify ignores `autoplay=1`, so that reloads the player and forces a second press inside it. The API replaces the node it's given with its iframe, so it gets a `div` React doesn't own. The embed stays visible (Spotify requires it); visitors not signed in to Spotify get 30-second previews. Verified one-click play/switch/pause/resume in Chrome at 390 and 1440; Safari's stricter autoplay rules are untested.
+
 ### Email
 
 The contact form POSTs JSON to Web3Forms (`api.web3forms.com/submit`) — no backend, no SDK. The access key is hard-coded in [`Contact.tsx`](frontend/src/components/Contact.tsx) on purpose: it is a write-only submit token that ships in the public bundle regardless, and inlining it means a missing env var can't silently break the form the way the previous EmailJS setup could. Two things to preserve when editing: Web3Forms returns HTTP 200 with `{ success: false }` for rejected submissions, so the response body is checked and not just the status; and the hidden `botcheck` honeypot input is read via `FormData` off the form element, which is why `formRef` still exists.
@@ -116,8 +141,8 @@ The contact form POSTs JSON to Web3Forms (`api.web3forms.com/submit`) — no bac
 ### Conventions
 
 - `@/` maps to `frontend/src/` (declared in both `tsconfig.app.json` and `vite.config.ts` — update both). Imports use `@/...`, not relative paths.
+- Body copy meant to be read uses `--body` (brighter than `--mute`, AA on navy and glass); `--mute` is for secondary labels.
 - Sections are default-exported function components. Icons are hand-rolled SVG inline, plus `GithubIcon`/`LinkedinIcon` in `components/icons.tsx`. `lucide-react` is still in `package.json` but no longer imported anywhere.
-- `framer-motion` is used only by `Section.tsx`, for the shared reveal.
 - `cn()` in `lib/utils.ts` (clsx + tailwind-merge) exists but is barely used.
 - `noUnusedLocals`/`noUnusedParameters` are on, so dead imports break `npm run build`.
 - `npm run lint` is currently **clean**. The ESLint config enforces React Compiler rules: no writing refs or calling impure functions (`performance.now()`, `Math.random()`) during render, and no synchronous `setState` inside an effect. Put such work in an effect or an event handler.

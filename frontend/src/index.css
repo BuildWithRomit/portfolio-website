@@ -18,6 +18,9 @@
   --bg3:         #18264A;
   --ink:         #EDF2FA;
   --mute:        #93A3BE;
+  /* Body copy that needs to be read, not skimmed: brighter than --mute,
+     well clear of WCAG AA on both the navy and the glass panels. */
+  --body:        #B9C4D6;
   --faint:       #5D6E8C;
   --line:        rgba(237,242,250,0.11);
   --acc:         #E0703F;
@@ -34,6 +37,8 @@
   --shadow-md:   0 6px 28px rgba(2,6,20,0.55);
   --shadow-lg:   0 14px 54px rgba(2,6,20,0.75);
   --radius:      20px;
+  /* One content width for the header, every section and the footer. */
+  --container:   1200px;
 
   /* aliases */
   --bg-card:     var(--glass);
@@ -57,6 +62,7 @@
   --bg3:         #DAE3EC;
   --ink:         #0B1426;
   --mute:        #53607A;
+  --body:        #3B475E;
   --faint:       #8695AD;
   --line:        rgba(11,20,38,0.10);
   --acc:         #C9531E;
@@ -158,9 +164,16 @@ a:hover { color: var(--ink); }
 .shell {
   position: relative;
   z-index: 1;
-  max-width: 1240px;
+  max-width: calc(var(--container) + 48px);
   margin: 0 auto;
   padding: 90px 24px;
+}
+/* Same frame without the vertical rhythm — header, footer. */
+.container {
+  width: 100%;
+  max-width: calc(var(--container) + 48px);
+  margin-inline: auto;
+  padding-inline: 24px;
 }
 
 /* ─── Surfaces ─── */
@@ -354,19 +367,55 @@ textarea.form-input { line-height: 1.6; resize: vertical; }
 }
 
 /* ─── Hero ───
-   Pitch on the left, landscape portrait on the right; stacked below 960px. */
-.hero-grid {
+   Desktop: pitch left, landscape portrait right, the stats strip across the
+   full width beneath both. Below 960px everything stacks, and the stats move
+   up between the copy and the photo (the DOM order is copy → stats → photo,
+   which is also the reading order), so the essentials fit in one phone screen. */
+.hero {
   position: relative;
   z-index: 1;
-  max-width: 1240px;
+  max-width: calc(var(--container) + 48px);
   margin: 0 auto;
-  padding: 56px 24px 48px;
-  min-height: calc(100vh - 160px);
+  padding: 88px 24px 20px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  grid-template-areas:
+    "copy  photo"
+    "stats stats";
   align-items: center;
-  gap: 56px;
+  column-gap: 56px;
+  row-gap: 72px;
 }
+.hero-copy  { grid-area: copy; }
+.hero-photo { grid-area: photo; }
+.hero-stats { grid-area: stats; }
+
+.hero-title { font-size: clamp(44px, 6.4vw, 80px); margin: 26px 0 0; }
+.hero-sub {
+  font-size: clamp(20px, 2.2vw, 26px);
+  font-weight: 600;
+  line-height: 1.3;
+  margin: 16px 0 0;
+  max-width: 560px;
+  text-wrap: balance;
+}
+.hero-body {
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--body);
+  margin: 18px 0 0;
+  max-width: 540px;
+  text-wrap: pretty;
+}
+.hero-tech {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: var(--mute);
+  margin: 16px 0 0;
+}
+.hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 30px; }
+.hero-socials { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 20px; }
+
 .hero-photo {
   position: relative;
   margin: 0;
@@ -399,15 +448,265 @@ textarea.form-input { line-height: 1.6; resize: vertical; }
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
 }
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  overflow: hidden;
+}
+.stat { display: flex; flex-direction: column; padding: 24px 26px; border-right: 1px solid var(--line); }
+.stat:last-child { border-right: 0; }
+.stat-value { font-size: 36px; }
+.stat-label { font-size: 14px; color: var(--mute); margin-top: 8px; }
+
+.hero-caption-link {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  /* Taller hit area than the text alone, without changing the chip's look. */
+  padding-block: 4px;
+  margin-block: -4px;
+  transition: color 0.2s;
+}
+.hero-caption-link:hover { color: var(--acc); }
+.hero-caption-link > span { color: var(--acc); font-size: 12px; }
+
 @media (max-width: 960px) {
-  .hero-grid {
+  .hero {
     grid-template-columns: minmax(0, 1fr);
-    min-height: 0;
-    gap: 40px;
-    padding-top: 40px;
+    grid-template-areas: "copy" "stats" "photo";
+    row-gap: 32px;
+    padding-top: 48px;
   }
   .hero-photo { aspect-ratio: 16 / 10; }
 }
+
+/* Phones: roughly a third less vertical space, so the heading, both buttons
+   and the stats fit on a 390×844 screen without scrolling. */
+@media (max-width: 767px) {
+  .hero { padding: 24px 20px 8px; row-gap: 24px; }
+  .hero-title { font-size: 44px; margin-top: 16px; }
+  .hero-sub { font-size: 20px; margin-top: 10px; }
+  .hero-body { font-size: 16px; margin-top: 12px; }
+  .hero-tech { font-size: 12px; margin-top: 10px; }
+  .hero-actions { margin-top: 20px; }
+  .hero-actions > * { flex: 1 1 0; min-height: 48px; padding-block: 12px; }
+  .hero-socials { margin-top: 14px; }
+  .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .stat { padding: 14px 12px; }
+  .stat-value { font-size: 24px; }
+  .stat-label { font-size: 12px; margin-top: 4px; line-height: 1.35; }
+}
+
+/* ─── Header ───
+   Desktop keeps the floating pill. Section links fold into the menu below
+   1024px; below 768px the header becomes one solid sticky row (logo left,
+   theme + menu right) and Résumé / Get in touch move into the menu too. */
+.site-header { position: sticky; top: 0; z-index: 20; padding-top: 16px; }
+.site-header-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.nav-pill {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--glass);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+.nav-link {
+  font: 500 13px 'Archivo', sans-serif;
+  color: var(--mute);
+  background: transparent;
+  border: 0;
+  padding: 8px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color 0.25s, background 0.25s;
+}
+.nav-link:hover, .nav-link[aria-current="true"] { color: var(--ink); background: var(--bg3); }
+.nav-icon {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  margin-left: 4px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 14px;
+}
+.nav-resume {
+  margin-left: 4px;
+  font: 600 13px 'Archivo', sans-serif;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  padding: 9px 16px;
+  border-radius: 999px;
+}
+.nav-resume:hover { color: var(--acc); }
+.nav-cta {
+  margin-left: 4px;
+  font: 600 13px 'Archivo', sans-serif;
+  color: var(--acc-ink);
+  background: var(--acc);
+  border: 0;
+  padding: 10px 18px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.nav-cta:hover { background: var(--acc-h); }
+.nav-cmdk {
+  display: flex;
+  align-items: center;
+  margin-left: 6px;
+  font: 500 12px 'JetBrains Mono', monospace;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 4px;
+  cursor: pointer;
+}
+.nav-cmdk > span { padding: 2px 6px; border-radius: 5px; background: var(--bg3); }
+
+/* The theme glyph is chosen by CSS, not React, so the pre-rendered HTML is
+   correct for both themes before the app hydrates. */
+.dark .icon-moon, :root:not(.dark) .icon-sun,
+.dark .only-light, :root:not(.dark) .only-dark { display: none; }
+
+.menu-btn { display: none; }
+.menu-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 24px;
+  width: min(320px, calc(100vw - 40px));
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--bg2);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+}
+.menu-item {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 500 15px 'Archivo', sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+.menu-item:hover { background: var(--bg3); color: var(--ink); }
+.menu-mobile-only { display: none; }
+.menu-panel .nav-cta { margin: 8px 0 0; min-height: 44px; font-size: 15px; }
+
+@media (max-width: 1023px) {
+  .nav-links { display: none; }
+  .menu-btn { display: grid; }
+}
+@media (max-width: 767px) {
+  .site-header {
+    padding: 10px 0;
+    background: var(--glass);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--line);
+  }
+  .site-header-row { padding-inline: 20px; }
+  .nav-pill { padding: 0; border: 0; background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; gap: 6px; }
+  .site-header .nav-pill > .nav-resume, .site-header .nav-pill > .nav-cta, .nav-cmdk { display: none; }
+  .nav-icon { width: 44px; height: 44px; margin: 0; }
+  .menu-mobile-only { display: flex; }
+  .menu-panel { right: 20px; }
+}
+/* Touch screens at any width: ⌘K means nothing without a keyboard, and
+   every header control gets a full 44px target. */
+@media (hover: none), (pointer: coarse) {
+  .nav-cmdk { display: none; }
+  .nav-icon { width: 44px; height: 44px; }
+  .nav-pill > .nav-resume, .nav-pill > .nav-cta { min-height: 44px; display: inline-flex; align-items: center; }
+}
+
+/* ─── Music ─── */
+.music {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.music-player { padding: 24px; display: flex; flex-direction: column; gap: 20px; }
+.music-play {
+  width: 64px;
+  height: 64px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--acc);
+  color: var(--acc-ink);
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+.music-play:hover { background: var(--acc-h); }
+.music-play:active { transform: scale(0.96); }
+.music-play:disabled, .music button:disabled { opacity: 0.5; cursor: default; }
+.music-progress { height: 4px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.music-progress > div { height: 100%; width: 0; background: var(--acc); border-radius: 4px; transition: width 0.5s linear; }
+.music-embed { min-height: 80px; border-radius: 12px; overflow: hidden; background: var(--bg3); }
+.music-embed iframe { display: block; border: 0; border-radius: 12px; }
+
+.music-list { list-style: none; margin: 0; padding: 8px; max-height: 470px; overflow-y: auto; }
+.music-row {
+  width: 100%;
+  min-height: 56px;
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  font-family: 'Archivo', sans-serif;
+}
+.music-row:hover, .music-row[aria-current="true"] { background: var(--bg3); }
+.music-row-icon { position: relative; display: grid; place-items: center; height: 20px; color: var(--acc); }
+.music-row-num { font: 500 12px 'JetBrains Mono', monospace; color: var(--acc); }
+.music-row-play { position: absolute; inset: 0; display: none; place-items: center; }
+.music-row:hover .music-row-num, .music-row:focus-visible .music-row-num { visibility: hidden; }
+.music-row:hover .music-row-play, .music-row:focus-visible .music-row-play { display: grid; }
+.music-row-title { display: block; font-weight: 600; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.music-row-artist { display: block; font-size: 13px; color: var(--mute); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+@media (max-width: 860px) {
+  .music { grid-template-columns: minmax(0, 1fr); }
+  /* One page scroll on phones, not a box scrolling inside the page. */
+  .music-list { max-height: none; overflow: visible; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .music-progress > div { transition: none; }
+}
+
+/* ─── Reveal ───
+   Sections below the fold fade up once as they scroll in. `Reveal` adds
+   .reveal-pending from an effect, and only to elements that start off-screen,
+   so pre-rendered HTML is fully visible without JavaScript and nothing above
+   the fold ever flickers. */
+.reveal { transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+.reveal-pending { opacity: 0; transform: translateY(14px); }
 
 /* Live status dot that pulses */
 .live-dot { position: relative; width: 8px; height: 8px; flex: none; }
@@ -418,4 +717,7 @@ textarea.form-input { line-height: 1.6; resize: vertical; }
   html { scroll-behavior: auto; }
   .live-dot > span:last-child { animation: none; }
   ::view-transition-new(root) { animation: none; }
+  .reveal, .reveal-pending { transition: none; opacity: 1; transform: none; }
+  .btn-primary:hover, .lift:hover, .lift-lg:hover { transform: none; }
+  .panel, .panel-solid, .card, .lift, .lift-lg, .row-hover, .tint-hover { transition: none; }
 }
