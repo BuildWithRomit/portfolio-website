@@ -1,52 +1,33 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 140" width="420" height="140">
-<!-- RomitX lockup, used as the favicon.
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 10 112 112" width="112" height="112">
+<!-- Favicon: the rocket from romitx-lockup-on-dark.svg, on its own.
 
-     One change from the source file in src/assets/icon/svg: a wide, heavy
-     fallback font stack. A favicon is an isolated document and cannot load
-     Archivo from the network, so it will use a local face. Arial Black and
-     Impact are the closest commonly-installed matches to Archivo 800 at 125%
-     width; plain sans-serif would look far lighter.
+     Not the lockup and not the mark. The wordmark is unreadable at 16-32px, and
+     the orbit ring degrades into a smear at that size, so only the rocket is
+     kept. The viewBox is a square fitted to the rocket's actual bounds
+     (x 23.3-86.5, y 16.2-116.6 after its rotation) plus 6 units of padding, so
+     the glyph fills the tab icon instead of floating in it.
 
-     The colours are fixed to the on-dark palette and deliberately do NOT adapt
-     to prefers-color-scheme: the logo is to look identical everywhere. The
-     consequence is that the wordmark is faint on a light browser tab strip. -->
-<style>
-  .ink { fill: #EDF2FA }
-  .ink-stroke { stroke: #EDF2FA }
-  .acc { fill: #E0703F }
-  .acc-stroke { stroke: #E0703F }
-  .nozzle { fill: #060B1C }
-</style>
+     The lockup masks this rocket where the orbit crosses it, and notches the
+     nose. With no orbit present those holes would be unexplained, so the mask
+     is dropped and the rocket renders whole.
+
+     Colours are fixed to the on-dark palette, matching BrandLockup.tsx, and do
+     not adapt to prefers-color-scheme: the logo is to look identical
+     everywhere. Keep the two in step when either changes. -->
 <defs>
   <linearGradient id="fl" x1="0" x2="0" y1="0" y2="1">
     <stop offset="0" stop-color="#FF9A4D"/>
     <stop offset=".45" stop-color="#F0703A"/>
     <stop offset="1" stop-color="#E0603A" stop-opacity="0"/>
   </linearGradient>
-  <mask id="m" maskUnits="userSpaceOnUse" x="-40" y="-40" width="220" height="220">
-    <rect x="-40" y="-40" width="220" height="220" fill="#fff"/>
-    <g transform="rotate(-24 60 64)"><path d="M2 64 A58 20 0 0 0 118 64" fill="none" stroke="#000" stroke-width="10"/></g>
-    <g transform="translate(60 56) rotate(30) translate(-50 -50)"><circle cx="50" cy="38" r="6" fill="#000"/></g>
-  </mask>
 </defs>
-<g transform="translate(6 2)">
-  <g transform="rotate(-24 60 64)">
-    <ellipse class="ink-stroke" cx="60" cy="64" rx="58" ry="20" fill="none" stroke-opacity="0.4" stroke-width="3.5"/>
-  </g>
-  <g mask="url(#m)">
-    <g transform="translate(60 56) rotate(30) translate(-50 -50)">
-      <path class="ink" d="M50 4 C61 16 63 30 63 42 L63 74 L37 74 L37 42 C37 30 39 16 50 4Z"/>
-      <path class="ink" d="M37 54 L25 80 L37 74Z M63 54 L75 80 L63 74Z"/>
-      <path class="nozzle" d="M44 74 L56 74 L58.5 81 L41.5 81Z"/>
-      <path d="M41.5 81 C40 92 44 104 50 120 C56 104 60 92 58.5 81Z" fill="url(#fl)"/>
-      <path d="M44 81 C43.5 90 46 99 50 109 C54 99 56.5 90 56 81Z" fill="#FFC27A"/>
-      <path d="M46.5 81 C46.5 87 48 92 50 97 C52 92 53.5 87 53.5 81Z" fill="#FFF6E6"/>
-      <path d="M50 100 L51.8 103.5 L50 107 L48.2 103.5Z" fill="#FFF6E6" opacity=".85"/>
-    </g>
-  </g>
-  <g transform="rotate(-24 60 64)">
-    <path class="acc-stroke" d="M2 64 A58 20 0 0 0 118 64" fill="none" stroke-width="3.5"/>
-  </g>
+<g transform="translate(60 56) rotate(30) translate(-50 -50)">
+  <path d="M50 4 C61 16 63 30 63 42 L63 74 L37 74 L37 42 C37 30 39 16 50 4Z" fill="#EDF2FA"/>
+  <path d="M37 54 L25 80 L37 74Z M63 54 L75 80 L63 74Z" fill="#EDF2FA"/>
+  <path d="M44 74 L56 74 L58.5 81 L41.5 81Z" fill="#060B1C"/>
+  <path d="M41.5 81 C40 92 44 104 50 120 C56 104 60 92 58.5 81Z" fill="url(#fl)"/>
+  <path d="M44 81 C43.5 90 46 99 50 109 C54 99 56.5 90 56 81Z" fill="#FFC27A"/>
+  <path d="M46.5 81 C46.5 87 48 92 50 97 C52 92 53.5 87 53.5 81Z" fill="#FFF6E6"/>
+  <path d="M50 100 L51.8 103.5 L50 107 L48.2 103.5Z" fill="#FFF6E6" opacity=".85"/>
 </g>
-<text class="ink" x="148" y="88" font-family="Archivo, 'Arial Black', 'Helvetica Neue', Impact, sans-serif" font-weight="800" font-size="44" style="font-stretch:125%">ROMIT<tspan class="acc">X</tspan></text>
 </svg>
