@@ -11,25 +11,26 @@
 export interface SectionDef {
   id: string
   label: string
-  /** Mission "stage" number shown above the section title. */
+  /** Two-digit index shown in the eyebrow above the section title. */
   stage: string
 }
 
 export const SECTIONS: readonly SectionDef[] = [
   { id: 'about',      label: 'About',      stage: '01' },
-  { id: 'services',   label: 'Services',   stage: '02' },
-  { id: 'stack',      label: 'Stack',      stage: '03' },
-  { id: 'experience', label: 'Experience', stage: '04' },
-  { id: 'education',  label: 'Education',  stage: '05' },
+  { id: 'experience', label: 'Experience', stage: '02' },
+  { id: 'projects',   label: 'Projects',   stage: '03' },
+  { id: 'services',   label: 'Services',   stage: '04' },
+  { id: 'stack',      label: 'Stack',      stage: '05' },
   { id: 'research',   label: 'Research',   stage: '06' },
-  { id: 'projects',   label: 'Projects',   stage: '07' },
+  { id: 'education',  label: 'Education',  stage: '07' },
   { id: 'music',      label: 'Music',      stage: '08' },
   { id: 'contact',    label: 'Contact',    stage: '09' },
 ] as const
 
-/** Links shown in the pill nav — Education and Contact have their own affordances. */
+/** Links shown in the pill nav. Contact has its own button; Education and Music
+ *  are reachable from the command palette, keeping the nav to the essentials. */
 export const NAV_SECTIONS = SECTIONS.filter(
-  (s) => s.id !== 'contact' && s.id !== 'education',
+  (s) => s.id !== 'contact' && s.id !== 'education' && s.id !== 'music',
 )
 
 /** Frozen so these are referentially stable as hook dependencies. */
@@ -38,7 +39,7 @@ export const NAV_IDS: string[] = Object.freeze(NAV_SECTIONS.map((s) => s.id)) as
 
 export function stageLabel(id: string): string {
   const s = SECTIONS.find((x) => x.id === id)
-  return s ? `STAGE ${s.stage} — ${s.label.toUpperCase()}` : ''
+  return s ? `${s.stage} — ${s.label}` : ''
 }
 
 /** Scroll a section into view, clearing the sticky header. */

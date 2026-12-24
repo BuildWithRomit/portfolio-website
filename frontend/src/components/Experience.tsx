@@ -1,34 +1,11 @@
-import { useRef } from 'react'
 import Section from '@/components/Section'
 import { experiences } from '@/data/portfolio'
-import { useFrame } from '@/scene/context'
 
 export default function Experience() {
-  const trackRef = useRef<HTMLDivElement>(null)
-  const fillRef = useRef<HTMLDivElement>(null)
-
-  // The accent line fills downwards as the timeline passes the middle of the
-  // viewport, so progress through the section is also progress through a career.
-  useFrame(({ H }) => {
-    const track = trackRef.current
-    const fill = fillRef.current
-    if (!track || !fill) return
-    const r = track.getBoundingClientRect()
-    const k = Math.max(0, Math.min(1, (H * 0.6 - r.top) / r.height))
-    fill.style.height = `${k * Math.max(0, r.height - 12)}px`
-  })
-
   return (
-    <Section id="experience" title="Experience.">
-      <div ref={trackRef} style={{ position: 'relative', paddingLeft: 40 }}>
+    <Section id="experience" title="Where I've worked.">
+      <div style={{ position: 'relative', paddingLeft: 40 }}>
         <div style={{ position: 'absolute', left: 9, top: 6, bottom: 6, width: 1, background: 'var(--line)' }} />
-        <div
-          ref={fillRef}
-          style={{
-            position: 'absolute', left: 8, top: 6, width: 3, height: 0, borderRadius: 3,
-            background: 'var(--acc)', boxShadow: '0 0 12px var(--acc)',
-          }}
-        />
         <div className="flex flex-col" style={{ gap: 48 }}>
           {experiences.map((e) => (
             <div
@@ -44,24 +21,24 @@ export default function Experience() {
                 <span style={{ width: 7, height: 7, borderRadius: '50%', background: 'var(--acc)' }} />
               </span>
 
-              <div className="mono" style={{ fontSize: 12, fontWeight: 500, color: 'var(--mute)', letterSpacing: '0.12em', paddingTop: 4 }}>
-                {e.period.toUpperCase()}
-                <div style={{ marginTop: 8, color: 'var(--faint)', letterSpacing: '0.08em' }}>{e.location}</div>
+              <div className="mono" style={{ fontSize: 12, fontWeight: 500, color: 'var(--mute)', paddingTop: 4 }}>
+                {e.period}
+                <div style={{ marginTop: 6, color: 'var(--faint)' }}>{e.location}</div>
                 {e.current && (
                   <div className="badge badge-green" style={{ marginTop: 10 }}>
-                    <span className="live-dot"><span /><span /></span>
+                    <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--ok)' }} />
                     Current
                   </div>
                 )}
               </div>
 
               <div style={{ gridColumn: 'span 2', minWidth: 0 }}>
-                <div style={{ fontWeight: 700, fontSize: 24, textWrap: 'balance' }}>{e.role}</div>
+                <div style={{ fontWeight: 700, fontSize: 22, textWrap: 'balance' }}>{e.role}</div>
                 <div style={{ fontSize: 16, color: 'var(--acc)', marginTop: 4 }}>{e.company}</div>
                 <ul className="flex flex-col" style={{ gap: 10, margin: '16px 0 0', listStyle: 'none' }}>
                   {e.bullets.map((b) => (
                     <li key={b} className="flex" style={{ gap: 12, fontSize: 16, lineHeight: 1.65, color: 'var(--mute)', textWrap: 'pretty' }}>
-                      <span style={{ color: 'var(--acc)', flex: 'none' }}>▸</span>
+                      <span style={{ color: 'var(--acc)', flex: 'none' }} aria-hidden="true">—</span>
                       <span>{b}</span>
                     </li>
                   ))}

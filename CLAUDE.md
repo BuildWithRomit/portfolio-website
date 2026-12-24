@@ -36,34 +36,31 @@ uvicorn app.main:app --reload    # http://localhost:8000
 
 ### Page composition
 
-No router. `App.tsx` wraps everything in `ThemeProvider` → `SceneProvider`, then stacks every section in one page:
+No router. `App.tsx` wraps everything in `ThemeProvider`, renders the `Backdrop` canvas, then stacks every section in one page:
 
-`Navbar → Hero → StatsStrip → About → Services → TechArsenal → Experience → Education → Research → Projects → Music → Contact → Footer → Hud → CommandPalette`
+`Navbar → Hero → StatsStrip → About → Experience → Projects → Services → TechArsenal → Research → Education → Music → Contact → Footer → CommandPalette`
 
-The design is a "Mission RX-01" launch theme: deep-space navy with an ember accent, Archivo (variable width axis, run at `font-stretch: 125%`) for display type and JetBrains Mono for every label and readout. The reference build it came from lives in `export/` (untracked) — `export/code/react-vite/src/App.jsx` is the original single-file version.
+The audience is hiring managers, founders and prospective clients, so the design is deliberately **professional and restrained**: deep navy with an ember accent, Archivo (run at `font-stretch: 108%`, sentence case) for headings and JetBrains Mono for small labels. Proof comes first (Experience and Projects right after About). It started life as a gamified "Mission RX-01" launch theme (rockets, orbiting satellites, a flight HUD, a terminal, particle bursts); all of that was removed in Dec 2026 — don't reintroduce it. The original reference build lives in `export/` (untracked).
 
-**[`frontend/src/lib/sections.ts`](frontend/src/lib/sections.ts) is the single source of truth for section ids, labels and ordering.** It exports `SECTIONS`, `NAV_SECTIONS`/`NAV_IDS` (nav links), `SECTION_IDS` (for `usePathScroll`), `stageLabel()` (the "STAGE 04 — EXPERIENCE" eyebrow) and `scrollToId()`. The nav, the command palette, the HUD and the stage numbers all read from it, so **adding or reordering a section means editing this file and `frontend/vercel.json` — nothing else.** Stage numbers are derived, not hand-written.
+The hero is two columns — pitch on the left, the landscape portrait `assets/portfolioDp.jpeg` on the right in a 4:3 rounded frame (16:10 when stacked below 960px), with a "Currently" caption chip derived from the current `experiences` entry. Layout is in `.hero-grid` / `.hero-photo` in `index.css`.
+
+**[`frontend/src/lib/sections.ts`](frontend/src/lib/sections.ts) is the single source of truth for section ids, labels and numbering.** It exports `SECTIONS`, `NAV_SECTIONS`/`NAV_IDS` (nav links — everything except Contact, Education and Music), `SECTION_IDS` (for `usePathScroll`), `stageLabel()` (the "02 — Experience" eyebrow) and `scrollToId()`. The nav, the command palette and the eyebrow numbers all read from it, so adding a section means editing this file and `frontend/vercel.json`. **Reordering also means reordering the JSX in `App.tsx`**, which renders sections explicitly.
 
 Most sections render through [`Section.tsx`](frontend/src/components/Section.tsx), which supplies the `<section id>` anchor, the `.shell` max-width frame, the stage eyebrow and the scroll reveal. `About`, `Education`, `Contact` and `Hero` lay themselves out and use the exported `Reveal` directly.
 
 **Sections must not set a background.** The fixed canvas behind them *is* the page background; an opaque section hides it.
 
-### The scene (background canvas and animation loop)
+### The backdrop
 
-[`frontend/src/scene/`](frontend/src/scene/) holds the one `requestAnimationFrame` loop on the page.
+[`frontend/src/scene/Backdrop.tsx`](frontend/src/scene/Backdrop.tsx) is the fixed full-viewport canvas behind every section: a pre-rendered nebula wash and a sparse static starfield in dark mode, a soft daylight gradient in light mode. Nothing animates on its own — the only motion is a gentle scroll parallax, and it redraws only on scroll, resize or theme change (no idle `requestAnimationFrame` loop). There is no longer a scene context, `useFrame`, particle system or pointer effect; keep it that way unless motion is genuinely needed.
 
-- `SceneProvider.tsx` owns the fixed full-viewport canvas and draws: nebula and dust layers (pre-rendered offscreen, then tiled and parallaxed), twinkling stars with diffraction spikes, shooting stars, the planet horizon arc, the light-mode morning sky (gradient + sun + drifting clouds), and a particle system.
-- `context.ts` holds the context, types and hooks — split out so neither file mixes component and non-component exports (the `react-refresh/only-export-components` lint rule).
-
-Components never start their own loops. They either subscribe with `useFrame(cb)` — called once per frame with `{ t, sy, prog, light, W, H }` — or push particles with `useScene().burst()` / `.puff()`. `useFrame` keeps the callback in a ref refreshed by an effect, so passing a fresh inline closure every render does not resubscribe.
-
-Current `useFrame` consumers: `Hero` (satellite orbits + exhaust), `Navbar` (logo rocket loop), `Experience` (timeline fill), `Music` (equaliser), `Hud` (scroll rail). Scroll-driven DOM is written directly to `style` in the callback, never through React state.
+The only other motion on the page: the shared fade-in in `Section.tsx` (`Reveal`, 0.6s, 14px), hover states in `index.css`, the brand mark's spin on hover, the pulsing availability dot, and the theme-toggle circle wipe.
 
 ### Data layer
 
 All static content lives in [`frontend/src/data/portfolio.ts`](frontend/src/data/portfolio.ts): `experiences`, `education`, `patents`, `publication`, `projects`, `music`, `stats`, `statReadouts`, `stack`, `services`, `location`, `contactEmail`, `resumeUrl`, `socials`. Content-only changes go here — no component edits needed.
 
-`statReadouts` is the numeric form of `stats` (value + suffix + decimals) used by the counting-up stats strip; `stats` is the older string form and is no longer rendered. `stack` is shared by the Stack section and the terminal's `stack` command.
+`stats` holds the four headline numbers under the hero (static strings, no count-up). `education.achievements` is a plain string array.
 
 Caveat: these are plain untyped object literals. [`frontend/src/types/index.ts`](frontend/src/types/index.ts) defines interfaces that look like the contract but **nothing imports it** and several no longer match the data. Read `portfolio.ts` for the real shape; don't trust `types/index.ts`.
 
@@ -71,7 +68,7 @@ Caveat: these are plain untyped object literals. [`frontend/src/types/index.ts`]
 
 1. **Tailwind v4 utility classes** for layout primitives only (`flex`, `grid`, `flex-wrap`, `items-center`). Spacing, sizing and gaps are mostly inline, because the design uses exact pixel values from the reference build.
 2. **Inline `style={{}}` with CSS custom properties** for all colour, type and spacing (`style={{ color: 'var(--mute)', fontSize: 15 }}`). This is the dominant pattern — nearly every element mixes `className` and `style`. Follow it rather than converting to Tailwind classes.
-3. **Semantic classes in [`frontend/src/index.css`](frontend/src/index.css)**: `.shell`, `.panel`, `.panel-solid`, `.card`, `.display`, `.mono`, `.stage`, `.section-title`, `.section-sub`, `.pill`/`.pill-lg`, `.tech-tag`, `.badge`/`.badge-red|green|blue`, `.btn-primary`, `.btn-outline`, `.icon-btn`, `.tile`, `.lift`/`.lift-lg`/`.row-hover`/`.tint-hover`, `.form-input`, `.field-label`, `.orbit`/`.planet`/`.sats`, `.term*`, `.live-dot`. Reuse these before writing new CSS.
+3. **Semantic classes in [`frontend/src/index.css`](frontend/src/index.css)**: `.shell`, `.panel`, `.panel-solid`, `.card`, `.display`, `.mono`, `.stage`, `.section-title`, `.section-sub`, `.pill`/`.pill-lg`, `.tech-tag`, `.badge`/`.badge-red|green|blue`, `.btn-primary`, `.btn-outline`, `.icon-btn`, `.tile`, `.lift`/`.lift-lg`/`.row-hover`/`.tint-hover`, `.form-input`, `.field-label`, `.hero-grid`/`.hero-photo`/`.hero-caption`, `.live-dot`. Reuse these before writing new CSS.
 
 **Tokens come in two naming layers, both on `:root`.** The short names are the design's own vocabulary and are what markup uses: `--bg`, `--bg2`, `--bg3`, `--ink`, `--mute`, `--faint`, `--line`, `--acc`, `--acc-h`, `--acc-ink`, `--acc-dim`, `--acc-line`, `--ok`, `--glow`, `--glass`, `--rocket`, `--rocket-dark`. The longer semantic names (`--accent`, `--text`, `--text-muted`, `--border`, `--bg-card`, …) are **aliases** kept so older markup keeps working. Change a value once, in the short name.
 
@@ -106,9 +103,11 @@ Favicons are declared SVG-first (`/favicon.svg`), with `/png/favicon-32.png` and
 
 Only the mark rotates when the logo is hovered or clicked, via the `.brand-mark` class. That class relies on `transform-box: view-box` so `transform-origin: 66px 66px` resolves against the viewBox (the centre of the rocket's orbit). Note that `BrandLockup` wraps the mark in **two** nested `<g>`s on purpose: a CSS `transform` overrides an SVG `transform` attribute on the same element, so the animated class needs its own wrapper or the layout translate is destroyed.
 
-`public/favicon.svg` is the same lockup, hand-maintained as a standalone file. Its one difference from the kit source is a heavier fallback font stack (`Arial Black`, `Impact`), since a favicon is an isolated document and cannot load Archivo. **Edit it alongside `BrandLockup.tsx`; they are two copies of one design.**
+**`public/favicon.svg` is the rocket alone** — not the lockup and not the mark. The wordmark is unreadable at 16–32px and the orbit ring degrades to a smear, so only the rocket is kept, in a square viewBox fitted to its real bounds plus padding so it fills the tab icon. Two notes if you edit it: the lockup *masks* this rocket where the orbit crosses it and notches the nose, so the mask is dropped here or the holes would be unexplained; and there is no `@font-face` problem to solve any more, since there is no text. Keep its palette in step with `BrandLockup.tsx`.
 
-`png/favicon-lockup-32.png` is generated from `png/lockup-on-dark.png` for browsers that reject SVG favicons. Be aware the lockup is roughly 4.6:1, so at 32px the artwork is only 7px tall and the wordmark is not legible — this is a known trade-off of using a wide lockup as a favicon, chosen deliberately. The square app icons remain for `apple-touch-icon` and the manifest, because iOS and Android crop to a square.
+The PNG favicon fallbacks are the kit's own `png/favicon-32.png` and `-16.png`, which still include the orbit behind the rocket. They only serve browsers that reject SVG favicons, which in practice is almost none; there is no rasteriser in this repo to regenerate rocket-only versions from the SVG.
+
+The square app icons remain for `apple-touch-icon` and the manifest, because iOS and Android crop to a square and add their own rounding.
 
 ### Email
 
@@ -118,10 +117,10 @@ The contact form POSTs JSON to Web3Forms (`api.web3forms.com/submit`) — no bac
 
 - `@/` maps to `frontend/src/` (declared in both `tsconfig.app.json` and `vite.config.ts` — update both). Imports use `@/...`, not relative paths.
 - Sections are default-exported function components. Icons are hand-rolled SVG inline, plus `GithubIcon`/`LinkedinIcon` in `components/icons.tsx`. `lucide-react` is still in `package.json` but no longer imported anywhere.
-- `framer-motion` is now used only by `Section.tsx`, for the shared reveal. Everything else animates on the canvas or by writing `style` in a `useFrame` callback.
+- `framer-motion` is used only by `Section.tsx`, for the shared reveal.
 - `cn()` in `lib/utils.ts` (clsx + tailwind-merge) exists but is barely used.
 - `noUnusedLocals`/`noUnusedParameters` are on, so dead imports break `npm run build`.
-- `npm run lint` is currently **clean**. The ESLint config enforces React Compiler rules: no writing refs or calling impure functions (`performance.now()`, `Math.random()`) during render, and no synchronous `setState` inside an effect. Put such work in an effect, an event handler, or a `useFrame` callback.
+- `npm run lint` is currently **clean**. The ESLint config enforces React Compiler rules: no writing refs or calling impure functions (`performance.now()`, `Math.random()`) during render, and no synchronous `setState` inside an effect. Put such work in an effect or an event handler.
 - Backend CORS allows only `http://localhost:5173`, `https://romitx.online`, and `https://www.romitx.online`.
 
 ## Deployment

@@ -3,9 +3,9 @@ import { stageLabel } from '@/lib/sections'
 
 /**
  * Shared frame for every section: the id anchor, the max-width shell, the
- * mission "STAGE nn — NAME" label, and the reveal-on-scroll entrance.
+ * "nn — Name" eyebrow, and a short fade-in as the section scrolls into view.
  *
- * Sections deliberately have no background of their own — the starfield canvas
+ * Sections deliberately have no background of their own — the backdrop canvas
  * behind them is the page background, and an opaque section would hide it.
  */
 export function Reveal({
@@ -23,10 +23,10 @@ export function Reveal({
     <motion.div
       className={className}
       style={style}
-      initial={{ opacity: 0, y: 28, filter: 'blur(6px)' }}
-      whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+      initial={{ opacity: 0, y: 14 }}
+      whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.1 }}
-      transition={{ duration: 1.1, delay, ease: [0.16, 1, 0.3, 1] }}
+      transition={{ duration: 0.6, delay, ease: [0.16, 1, 0.3, 1] }}
     >
       {children}
     </motion.div>
@@ -57,7 +57,7 @@ export default function Section({
         {title && (
           <div
             className="flex justify-between items-end flex-wrap"
-            style={{ gap: 24, marginBottom: intro || aside ? 40 : 40 }}
+            style={{ gap: 24, marginBottom: 40 }}
           >
             <h2 className="section-title">{title}</h2>
             {aside}

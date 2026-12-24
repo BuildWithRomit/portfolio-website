@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ThemeProvider } from '@/context/ThemeContext'
-import { SceneProvider } from '@/scene/SceneProvider'
+import Backdrop from '@/scene/Backdrop'
 import { usePathScroll } from '@/hooks/usePathScroll'
 import { SECTION_IDS } from '@/lib/sections'
 import Navbar         from '@/components/Navbar'
@@ -16,7 +16,6 @@ import Projects       from '@/components/Projects'
 import Music          from '@/components/Music'
 import Contact        from '@/components/Contact'
 import Footer         from '@/components/Footer'
-import Hud            from '@/components/Hud'
 import CommandPalette from '@/components/CommandPalette'
 
 /**
@@ -47,17 +46,16 @@ function Page() {
         <Hero />
         <StatsStrip />
         <About />
+        <Experience />
+        <Projects />
         <Services />
         <TechArsenal />
-        <Experience />
-        <Education />
         <Research />
-        <Projects />
+        <Education />
         <Music />
         <Contact />
       </main>
       <Footer />
-      <Hud />
       {paletteOpen && <CommandPalette onClose={() => setPaletteOpen(false)} />}
     </div>
   )
@@ -66,9 +64,8 @@ function Page() {
 export default function App() {
   return (
     <ThemeProvider>
-      <SceneProvider>
-        <Page />
-      </SceneProvider>
+      <Backdrop />
+      <Page />
     </ThemeProvider>
   )
 }

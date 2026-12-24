@@ -3,7 +3,6 @@ import { Reveal } from '@/components/Section'
 import { GithubIcon, LinkedinIcon } from '@/components/icons'
 import { contactEmail, socials, location } from '@/data/portfolio'
 import { stageLabel } from '@/lib/sections'
-import { useScene } from '@/scene/context'
 
 // Web3Forms access key. Deliberately hard-coded rather than read from an env
 // var: it is a write-only submit token that ships in the public bundle anyway,
@@ -34,7 +33,6 @@ export default function Contact() {
   const formRef = useRef<HTMLFormElement>(null)
   const [status, setStatus] = useState<Status>('idle')
   const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' })
-  const { burst } = useScene()
 
   const change = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setForm((f) => ({ ...f, [e.target.name]: e.target.value }))
@@ -45,12 +43,6 @@ export default function Contact() {
     e.preventDefault()
     if (!form.name || !form.email || !form.message) return
     setStatus('loading')
-
-    const button = e.currentTarget.querySelector('button[type=submit]')
-    if (button) {
-      const r = button.getBoundingClientRect()
-      burst(r.left + r.width / 2, r.top + r.height / 2, 1.2)
-    }
 
     try {
       // Read from the form element so the honeypot below is picked up too.
@@ -84,17 +76,18 @@ export default function Contact() {
 
           <div
             className="mono inline-flex items-center"
-            style={{ gap: 10, marginTop: 22, padding: '8px 14px', border: '1px solid var(--line)', borderRadius: 999, fontSize: 12, fontWeight: 500, letterSpacing: '0.1em', color: 'var(--ink)' }}
+            style={{ gap: 10, marginTop: 22, padding: '7px 14px', border: '1px solid var(--line)', borderRadius: 999, fontSize: 12, fontWeight: 500, color: 'var(--mute)' }}
           >
             <span className="live-dot"><span /><span /></span>
-            AVAILABLE FOR WORK · REPLIES WITHIN 24H
+            Available for work · Replies within 24h
           </div>
 
-          <h2 className="display" style={{ fontSize: 'clamp(40px,7vw,100px)', lineHeight: 0.92, margin: '20px 0 0', maxWidth: 1000 }}>
-            Ready for <span style={{ color: 'var(--acc)' }}>liftoff?</span>
+          <h2 className="display" style={{ fontSize: 'clamp(36px,5.2vw,68px)', margin: '20px 0 0', maxWidth: 820, textWrap: 'balance' }}>
+            Let&apos;s build something <span style={{ color: 'var(--acc)' }}>together.</span>
           </h2>
-          <p style={{ fontSize: 18, color: 'var(--mute)', margin: '20px 0 0', maxWidth: 520, textWrap: 'pretty' }}>
-            Have a product in mind? I help teams ship voice AI and LLM features, from prototype to production.
+          <p style={{ fontSize: 18, lineHeight: 1.6, color: 'var(--mute)', margin: '20px 0 0', maxWidth: 560, textWrap: 'pretty' }}>
+            Hiring for an engineering role, or have a product in mind? I help teams ship voice AI and LLM
+            features, from prototype to production. Tell me a little about it and I&apos;ll reply within a day.
           </p>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,340px),1fr))', gap: 20, marginTop: 44 }}>
@@ -102,9 +95,7 @@ export default function Contact() {
               {/* Honeypot — invisible to humans; Web3Forms drops the submission if it is set. */}
               <input type="checkbox" name="botcheck" tabIndex={-1} autoComplete="off" style={{ display: 'none' }} aria-hidden="true" />
 
-              <div className="mono" style={{ fontSize: 11, fontWeight: 500, letterSpacing: '0.24em', color: 'var(--mute)' }}>
-                TRANSMISSION
-              </div>
+              <div style={{ fontSize: 17, fontWeight: 600 }}>Send a message</div>
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(180px,1fr))', gap: 14 }}>
                 <label className="field-label">
@@ -129,25 +120,23 @@ export default function Contact() {
 
               {status === 'success' && (
                 <div className="flex items-center" style={{ gap: 8, fontSize: 14, padding: 12, borderRadius: 12, background: 'rgba(74,222,154,0.08)', color: 'var(--ok)', border: '1px solid rgba(74,222,154,0.25)' }}>
-                  ✓ Transmission received. I&apos;ll get back to you soon.
+                  ✓ Thanks — your message is in. I&apos;ll get back to you soon.
                 </div>
               )}
               {status === 'error' && (
                 <div className="flex items-center" style={{ gap: 8, fontSize: 14, padding: 12, borderRadius: 12, background: 'rgba(239,68,68,0.08)', color: '#ef4444', border: '1px solid rgba(239,68,68,0.25)' }}>
-                  ! Transmission failed — email me directly at {contactEmail}
+                  ! Something went wrong — please email me directly at {contactEmail}
                 </div>
               )}
 
               <button type="submit" disabled={status === 'loading'} className="btn-primary" style={{ padding: '17px 24px', fontSize: 16 }}>
-                {status === 'loading' ? 'Sending…' : '➤ Send Message'}
+                {status === 'loading' ? 'Sending…' : 'Send message'}
               </button>
             </form>
 
             <div className="flex flex-col" style={{ gap: 20 }}>
               <div className="panel-solid" style={{ flex: 1, padding: 28 }}>
-                <div className="mono" style={{ fontSize: 11, fontWeight: 500, letterSpacing: '0.24em', color: 'var(--mute)' }}>
-                  CONNECT
-                </div>
+                <div style={{ fontSize: 17, fontWeight: 600 }}>Elsewhere</div>
                 <div className="flex flex-col" style={{ gap: 6, marginTop: 18 }}>
                   {CONNECT.map((c) => (
                     <a
@@ -176,14 +165,10 @@ export default function Contact() {
               </div>
 
               <div className="panel-solid" style={{ padding: 28 }}>
-                <div className="mono" style={{ fontSize: 11, fontWeight: 500, letterSpacing: '0.24em', color: 'var(--mute)' }}>
-                  GROUND STATION
-                </div>
-                <div className="flex items-center justify-between flex-wrap" style={{ gap: 12, marginTop: 14 }}>
-                  <span style={{ fontSize: 17 }}>{location.label}</span>
-                  <span className="mono" style={{ fontSize: 11, fontWeight: 500, letterSpacing: '0.12em', color: 'var(--acc)' }}>
-                    {location.coords}
-                  </span>
+                <div style={{ fontSize: 17, fontWeight: 600 }}>Location</div>
+                <div className="flex items-center justify-between flex-wrap" style={{ gap: 12, marginTop: 10 }}>
+                  <span style={{ fontSize: 15, color: 'var(--mute)' }}>{location.label}</span>
+                  <span className="mono" style={{ fontSize: 12, color: 'var(--faint)' }}>IST · UTC+5:30</span>
                 </div>
               </div>
             </div>

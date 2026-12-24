@@ -3,8 +3,8 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ─── Tokens ───
-   "Mission RX-01": deep-space navy with an ember accent in dark mode, a
-   morning-sky inversion of the same hues in light mode.
+   Deep navy with an ember accent in dark mode, a soft daylight inversion of
+   the same hues in light mode.
 
    Two naming layers on purpose. The short names (--acc, --ink, --mute, --line,
    --glass …) are the design's own vocabulary and are what the section markup
@@ -52,7 +52,7 @@
 }
 
 :root:not(.dark) {
-  --bg:          #DCE8F4;
+  --bg:          #EEF3F9;
   --bg2:         #F6F8FB;
   --bg3:         #DAE3EC;
   --ink:         #0B1426;
@@ -66,7 +66,7 @@
   --acc-line:    rgba(201,83,30,0.28);
   --ok:          #1E8A55;
   --glow:        rgba(201,83,30,0.14);
-  --glass:       rgba(246,248,251,0.72);
+  --glass:       rgba(255,255,255,0.72);
   --rocket:      #FFFFFF;
   --rocket-dark: #0B1426;
   --shadow:      0 1px 4px rgba(11,20,38,0.07), 0 2px 10px rgba(11,20,38,0.05);
@@ -86,7 +86,7 @@ html {
 
 body {
   font-family: 'Archivo', system-ui, sans-serif;
-  /* The starfield canvas paints the background; this is the fallback behind it. */
+  /* The backdrop canvas paints the background; this is the fallback behind it. */
   background: var(--bg);
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
@@ -94,17 +94,6 @@ body {
   transition: background 0.4s;
   overflow-x: hidden;
   width: 100%;
-}
-
-/* Grain overlay — dark only */
-.dark body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
-  opacity: 0.028;
-  pointer-events: none;
-  z-index: 999;
 }
 
 #root { min-height: 100vh; width: 100%; position: relative; }
@@ -119,7 +108,6 @@ a:hover { color: var(--ink); }
 ::-webkit-scrollbar-thumb { background: var(--line); border-radius: 2px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--acc); }
 
-@keyframes blink { 50% { opacity: 0; } }
 @keyframes ping  { 0% { transform: scale(1); opacity: 0.7 } 100% { transform: scale(2.6); opacity: 0 } }
 
 /* Theme toggle reveals the new theme as a circle growing from the button.
@@ -133,32 +121,30 @@ a:hover { color: var(--ink); }
 
 /* ─── Type ─── */
 .display {
-  font-weight: 800;
-  font-stretch: 125%;
-  text-transform: uppercase;
-  letter-spacing: -0.02em;
-  line-height: 0.9;
+  font-weight: 750;
+  font-stretch: 108%;
+  letter-spacing: -0.035em;
+  line-height: 1;
 }
 .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
 
-/* Stage label above every section title, e.g. "STAGE 03 — STACK" */
+/* Eyebrow above every section title, e.g. "05 — STACK" */
 .stage {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
-  letter-spacing: 0.24em;
+  letter-spacing: 0.14em;
   color: var(--acc);
   text-transform: uppercase;
 }
 
 .section-title {
-  font-weight: 800;
-  font-stretch: 125%;
-  font-size: clamp(32px, 4.2vw, 54px);
-  line-height: 1;
-  text-transform: uppercase;
-  letter-spacing: -0.015em;
-  margin-top: 18px;
+  font-weight: 750;
+  font-stretch: 108%;
+  font-size: clamp(30px, 3.6vw, 46px);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  margin-top: 14px;
   text-wrap: balance;
 }
 .section-sub {
@@ -253,10 +239,9 @@ a:hover { color: var(--ink); }
   align-items: center;
   justify-content: center;
   gap: 10px;
-  box-shadow: 0 10px 30px var(--glow);
   transition: transform 0.2s, background 0.2s;
 }
-.btn-primary:hover  { transform: translateY(-2px); background: var(--acc-h); }
+.btn-primary:hover  { transform: translateY(-1px); background: var(--acc-h); }
 .btn-primary:active { transform: scale(0.97); }
 .btn-primary:disabled { opacity: 0.65; cursor: default; transform: none; }
 
@@ -281,8 +266,8 @@ a:hover { color: var(--ink); }
 
 /* Circular icon button — hero socials, nav theme toggle */
 .icon-btn {
-  width: 50px;
-  height: 50px;
+  width: 44px;
+  height: 44px;
   display: grid;
   place-items: center;
   border: 1px solid var(--line);
@@ -295,9 +280,8 @@ a:hover { color: var(--ink); }
   transition: all 0.2s;
 }
 .icon-btn:hover {
-  background: var(--acc);
-  color: var(--acc-ink);
-  border-color: var(--acc);
+  color: var(--acc);
+  border-color: var(--acc-line);
 }
 
 /* Square accent tile — services icons, connect rows */
@@ -305,27 +289,31 @@ a:hover { color: var(--ink); }
   display: grid;
   place-items: center;
   border-radius: 12px;
-  background: var(--acc);
-  color: var(--acc-ink);
+  background: var(--acc-dim);
+  border: 1px solid var(--acc-line);
+  color: var(--acc);
   font-family: 'JetBrains Mono', monospace;
   font-weight: 700;
   flex: none;
 }
 
 /* ─── Hover lifts ─── */
-.lift:hover       { border-color: var(--acc) !important; transform: translateY(-4px); }
-.lift-lg:hover    { border-color: var(--acc) !important; transform: translateY(-6px); box-shadow: 0 40px 70px -40px var(--acc); }
-.row-hover:hover  { background: var(--glass); padding-left: 22px; color: var(--ink); }
+.lift:hover       { border-color: var(--acc-line) !important; transform: translateY(-2px); }
+.lift-lg:hover    { border-color: var(--acc-line) !important; transform: translateY(-3px); box-shadow: var(--shadow-md); }
+.row-hover:hover  { background: var(--glass); color: var(--ink); }
 .tint-hover:hover { background: var(--bg3); }
 
 .panel, .panel-solid, .card, .lift, .lift-lg, .row-hover, .tint-hover {
-  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s, background 0.3s;
 }
 
 /* ─── Form ─── */
 .form-input {
   width: 100%;
   font: 400 15px 'Archivo', sans-serif;
+  /* Inputs sit inside .field-label; don't inherit its tracked-out caps. */
+  letter-spacing: normal;
+  text-transform: none;
   color: var(--ink);
   background: var(--bg3);
   border: 1px solid var(--line);
@@ -365,109 +353,60 @@ textarea.form-input { line-height: 1.6; resize: vertical; }
   .brand-mark { transition: none; }
 }
 
-/* ─── Hero orbital system ───
-   Photo is the planet; a rocket and two labelled satellites ride tilted
-   elliptical orbits, passing behind the planet on the far half of each sweep.
-   Positions are written each frame by Hero.tsx. */
-.orbit {
+/* ─── Hero ───
+   Pitch on the left, landscape portrait on the right; stacked below 960px. */
+.hero-grid {
   position: relative;
-  width: min(92vw, 560px);
-  height: min(56vw, 300px);
-  cursor: pointer;
-}
-.orbit > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-
-.planet {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: min(36vw, 190px);
-  height: min(36vw, 190px);
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  z-index: 2;
-  box-shadow:
-    0 0 0 1px rgba(150,190,255,0.25),
-    0 0 28px 4px rgba(120,170,255,0.35),
-    0 0 110px 20px var(--glow);
-}
-.planet img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
-/* Terminator — lit from upper left, night side at lower right. */
-.planet .shade {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 32% 28%, rgba(255,255,255,0.22), rgba(255,255,255,0) 38%),
-    radial-gradient(circle at 72% 78%, rgba(4,8,22,0.78), rgba(4,8,22,0) 62%);
-  box-shadow:
-    inset -18px -22px 40px rgba(4,8,22,0.55),
-    inset 6px 6px 18px rgba(170,200,255,0.25);
-}
-.planet .atmo {
-  position: absolute;
-  inset: -3px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(0,0,0,0) 64%, rgba(130,180,255,0.35) 70%, rgba(130,180,255,0) 74%);
-}
-/* A full night side reads as a rendering fault against a pale sky, so light
-   mode gets a far gentler terminator. */
-:root:not(.dark) .planet {
-  box-shadow: 0 0 0 1px rgba(11,20,38,0.12), 0 10px 40px rgba(11,20,38,0.18), 0 0 90px 10px var(--glow);
-}
-:root:not(.dark) .planet .shade {
-  background: radial-gradient(circle at 32% 28%, rgba(255,255,255,0.18), rgba(255,255,255,0) 44%);
-  box-shadow: inset -14px -16px 34px rgba(11,20,38,0.22);
-}
-
-.sats { position: absolute; inset: 0; pointer-events: none; }
-.sats > span {
-  position: absolute;
-  display: flex;
+  z-index: 1;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 56px 24px 48px;
+  min-height: calc(100vh - 160px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
   align-items: center;
-  gap: 6px;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  color: var(--mute);
-  white-space: nowrap;
+  gap: 56px;
 }
-.sats .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ink); }
-.sats .rocket { width: 16px; height: 34px; transform-origin: 50% 50%; }
-
-/* ─── Terminal ─── */
-.term {
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  background: #061024;
+.hero-photo {
+  position: relative;
+  margin: 0;
+  border-radius: 24px;
   overflow: hidden;
-  box-shadow: 0 40px 80px -30px rgba(0,0,0,0.6);
-  cursor: text;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-lg);
+  aspect-ratio: 4 / 3;
+  background: var(--bg3);
 }
-.term-bar {
+.hero-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* The subject sits right of centre; keep the face in frame on narrower crops. */
+  object-position: 68% 35%;
+  display: block;
+}
+.hero-caption {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
   display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 16px;
-  border-bottom: 1px solid rgba(236,238,243,0.08);
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
 }
-.term-body {
-  height: 310px;
-  overflow: auto;
-  padding: 16px 18px;
-  font: 400 14px/1.7 'JetBrains Mono', monospace;
-  color: #E6E8EE;
-}
-.term-input {
-  flex: 1;
-  min-width: 0;
-  background: transparent;
-  border: 0;
-  outline: none;
-  color: #F4F5F8;
-  font: 400 14px 'JetBrains Mono', monospace;
-  caret-color: #FF6A2B;
+@media (max-width: 960px) {
+  .hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    gap: 40px;
+    padding-top: 40px;
+  }
+  .hero-photo { aspect-ratio: 16 / 10; }
 }
 
 /* Live status dot that pulses */

@@ -39,10 +39,10 @@ export const education = {
   period: 'Aug 2021 – Jun 2025',
   cgpa: '9.50 / 10.00',
   achievements: [
-    { icon: '💡', text: 'Specialization in Artificial Intelligence & Machine Learning' },
-    { icon: '🏆', text: 'CODESPIRE 2023 — Ranked 7th All-India hackathon finalist' },
-    { icon: '📖', text: 'Published research at Springer ICIDA conference' },
-    { icon: '🏅', text: '2× Patent Co-Applicant for AI-based innovations' },
+    'Specialization in Artificial Intelligence & Machine Learning',
+    'CODESPIRE 2023 — ranked 7th, All-India hackathon finalist',
+    'Published research at the Springer ICIDA conference',
+    'Co-applicant on 2 patents for AI-based innovations',
   ],
 }
 
@@ -100,7 +100,7 @@ export const projects = [
     description:
       'Fully offline S2S pipeline combining Ollama LLMs, Whisper STT and Kokoro-82M TTS. Eliminates third-party API costs and enables privacy-sensitive enterprise deployments.',
     tech: ['Ollama', 'Whisper', 'Kokoro TTS', 'Python', 'Docker'],
-    github: 'https://github.com/Romit-18/',
+    github: 'https://github.com/BuildWithRomit/',
     live: '',
   },
 ]
@@ -120,18 +120,19 @@ export const music = [
   { title: 'Smells Like Teen Spirit', artist: 'Nirvana',      spotifyId: '5ghIJDpPoe3CfHMGu71E6T' },
 ]
 
+/** The four headline numbers in the strip under the hero. */
 export const stats = [
-  { value: '1+', label: 'Years Experience' },
-  { value: '9.5', label: 'CGPA' },
-  { value: '2', label: 'Patents Filed' },
-  { value: '1', label: 'Springer Publication' },
+  { value: '<500ms', label: 'Voice AI latency in production' },
+  { value: '2',      label: 'Apps live on Google Play' },
+  { value: '2',      label: 'Patents filed' },
+  { value: '9.5',    label: 'CGPA · B.Tech CSE (AI & ML)' },
 ]
 
 export const contactEmail = 'reach2romit.cs@gmail.com'
 export const resumeUrl = 'https://drive.google.com/file/d/1EwdzD5WBX8viqvfeVXDhjgR7yuNIgqh4/view?usp=drive_link'
 
 export const socials = [
-  { label: 'GitHub',   url: 'https://github.com/Romit-18/',                  icon: 'github'   },
+  { label: 'GitHub',   url: 'https://github.com/BuildWithRomit/',                  icon: 'github'   },
   { label: 'LinkedIn', url: 'https://linkedin.com/in/romit-pal-3001a4217/',  icon: 'linkedin' },
   { label: 'LeetCode', url: 'https://leetcode.com/u/CodeWIthRio/',            icon: 'code'     },
 ]
@@ -175,11 +176,3 @@ export const services = [
 ]
 
 export const location = { label: 'Kolkata, West Bengal, India', coords: '22.57°N · 88.36°E' }
-
-/** Numeric form of `stats`, for the count-up animation in the stats strip. */
-export const statReadouts = [
-  { code: 'T-01', value: 1,   suffix: '+', decimals: 0, label: 'Years experience' },
-  { code: 'T-02', value: 9.5, suffix: '',  decimals: 1, label: 'CGPA' },
-  { code: 'T-03', value: 2,   suffix: '',  decimals: 0, label: 'Patents filed' },
-  { code: 'T-04', value: 1,   suffix: '',  decimals: 0, label: 'Springer publication' },
-]

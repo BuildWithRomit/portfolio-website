@@ -9,14 +9,13 @@ export default function Projects() {
   const mark = theme === 'dark' ? '/svg/romitx-mark-on-dark.svg' : '/svg/romitx-mark-on-light.svg'
 
   return (
-    <Section id="projects" title="Projects.">
+    <Section id="projects" title="Selected work.">
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,460px),1fr))', gap: 20 }}>
-        {projects.map((p, i) => {
-          const code = `MISSION 0${i + 1}`
+        {projects.map((p) => {
           return (
             <div key={p.name} className="panel lift-lg" style={{ overflow: 'hidden' }}>
-              {/* No screenshots in the repo yet, so each project gets a mission
-                  plate carrying its app icon. The two shipped apps show their
+              {/* No screenshots in the repo yet, so each project gets a plate
+                  carrying its app icon. The two shipped apps show their
                   real store icon as a rounded tile — both artworks are opaque
                   and light-backed, so they need the tile rather than sitting
                   bare on the navy. Everything else falls back to the RomitX
@@ -24,7 +23,7 @@ export default function Projects() {
               <div
                 style={{
                   position: 'relative',
-                  aspectRatio: '16 / 10',
+                  aspectRatio: '16 / 8',
                   background:
                     'radial-gradient(120% 90% at 20% 10%, var(--acc-dim) 0%, transparent 60%), var(--bg3)',
                   display: 'grid',
@@ -64,23 +63,20 @@ export default function Projects() {
                   />
                 )}
                 <div
-                  className="mono flex justify-between"
+                  className="mono flex justify-end"
                   style={{ position: 'absolute', top: 12, left: 12, right: 12, pointerEvents: 'none', fontSize: 10, fontWeight: 500, letterSpacing: '0.16em' }}
                 >
-                  <span className="badge" style={{ background: 'var(--glass)', color: 'var(--ink)', backdropFilter: 'blur(8px)' }}>
-                    {code}
-                  </span>
                   {p.live && (
                     <span className="badge" style={{ background: 'var(--glass)', color: 'var(--ok)', backdropFilter: 'blur(8px)' }}>
                       <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--ok)' }} />
-                      LIVE
+                      {p.live.includes('play.google.com') ? 'On Google Play' : 'Live'}
                     </span>
                   )}
                 </div>
               </div>
 
               <div style={{ padding: 24 }}>
-                <div style={{ fontWeight: 800, fontSize: 22, textWrap: 'balance' }}>{p.name}</div>
+                <div style={{ fontWeight: 700, fontSize: 21, textWrap: 'balance' }}>{p.name}</div>
                 <p style={{ fontSize: 15, lineHeight: 1.6, color: 'var(--mute)', margin: '10px 0 0', textWrap: 'pretty' }}>
                   {p.description}
                 </p>
@@ -90,7 +86,9 @@ export default function Projects() {
                 {(p.live || p.github) && (
                   <div className="flex" style={{ gap: 18, marginTop: 20, font: "600 14px 'Archivo',sans-serif" }}>
                     {p.live && (
-                      <a href={p.live} target="_blank" rel="noopener noreferrer">Live demo ↗</a>
+                      <a href={p.live} target="_blank" rel="noopener noreferrer">
+                        {p.live.includes('play.google.com') ? 'View on Google Play ↗' : 'Visit site ↗'}
+                      </a>
                     )}
                     {p.github && (
                       <a href={p.github} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--mute)' }}>Source</a>

@@ -1,26 +1,11 @@
 import { useRef, useState } from 'react'
 import Section from '@/components/Section'
 import { music } from '@/data/portfolio'
-import { useFrame } from '@/scene/context'
 
 export default function Music() {
   const [idx, setIdx] = useState(0)
   const [playing, setPlaying] = useState(false)
-  const eqRef = useRef<HTMLDivElement>(null)
   const frameRef = useRef<HTMLIFrameElement>(null)
-
-  // Decorative equaliser. Each bar gets its own period so they never march in
-  // step; it settles flat when nothing is playing.
-  useFrame(({ t }) => {
-    const eq = eqRef.current
-    if (!eq) return
-    for (let i = 0; i < eq.children.length; i++) {
-      const bar = eq.children[i] as HTMLElement
-      bar.style.height = playing
-        ? `${14 + 86 * Math.abs(Math.sin(t / (170 + i * 13) + i))}%`
-        : '10%'
-    }
-  })
 
   // The iframe src is assigned inside the click handler so the browser still
   // counts it as a user gesture and lets Spotify autoplay.
@@ -35,21 +20,15 @@ export default function Music() {
   const current = music[idx]
 
   return (
-    <Section id="music" title="On rotation.">
+    <Section id="music" title="On rotation." intro="What I listen to while I work.">
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,360px),1fr))', gap: 20 }}>
         <div className="panel flex flex-col" style={{ padding: 24, gap: 18 }}>
           <div>
             <div className="mono" style={{ fontSize: 11, fontWeight: 500, letterSpacing: '0.2em', color: 'var(--acc)' }}>
               {playing ? 'NOW PLAYING' : 'SELECT A TRACK'}
             </div>
-            <div style={{ fontWeight: 800, fontSize: 24, marginTop: 8, textWrap: 'balance' }}>{current.title}</div>
+            <div style={{ fontWeight: 700, fontSize: 22, marginTop: 8, textWrap: 'balance' }}>{current.title}</div>
             <div style={{ fontSize: 15, color: 'var(--mute)', marginTop: 4 }}>{current.artist}</div>
-          </div>
-
-          <div ref={eqRef} className="flex items-end" style={{ gap: 3, height: 32 }} aria-hidden="true">
-            {Array.from({ length: 24 }, (_, i) => (
-              <span key={i} style={{ flex: 1, height: '10%', borderRadius: 2, background: 'var(--acc)', transition: 'height .08s linear' }} />
-            ))}
           </div>
 
           {/* Spotify's own player — the real audio and controls. */}

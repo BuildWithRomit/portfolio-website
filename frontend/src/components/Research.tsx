@@ -10,12 +10,12 @@ interface Row {
 
 const ROWS: Row[] = [
   ...patents.map((p, i) => ({
-    kind: `PATENT 0${i + 1}`,
+    kind: `Patent 0${i + 1}`,
     title: p.title,
     meta: `${p.description} · Application no. ${p.applicationNo}`,
   })),
   {
-    kind: 'SPRINGER',
+    kind: 'Springer',
     title: publication.title,
     meta: publication.venue,
     href: publication.link,
@@ -24,7 +24,7 @@ const ROWS: Row[] = [
 
 export default function Research() {
   return (
-    <Section id="research" title="Patents & papers.">
+    <Section id="research" title="Patents & publications.">
       <div className="flex flex-col" style={{ borderTop: '1px solid var(--line)' }}>
         {ROWS.map((r) => {
           const inner = (
@@ -33,7 +33,7 @@ export default function Research() {
                 {r.kind}
               </span>
               <span style={{ minWidth: 0 }}>
-                <span style={{ display: 'block', fontWeight: 700, fontSize: 21, textWrap: 'balance' }}>{r.title}</span>
+                <span style={{ display: 'block', fontWeight: 700, fontSize: 20, textWrap: 'balance' }}>{r.title}</span>
                 <span style={{ display: 'block', fontSize: 14, color: 'var(--mute)', marginTop: 6, textWrap: 'pretty' }}>
                   {r.meta}
                 </span>

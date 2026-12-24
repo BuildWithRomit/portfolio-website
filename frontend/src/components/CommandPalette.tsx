@@ -99,7 +99,7 @@ export default function CommandPalette({ onClose }: { onClose: () => void }) {
           value={query}
           onChange={(e) => { setQuery(e.target.value); setSel(0) }}
           onKeyDown={onKey}
-          placeholder="Set course for…"
+          placeholder="Jump to a section or action…"
           aria-label="Search sections and actions"
           style={{
             width: '100%', boxSizing: 'border-box', border: 0, borderBottom: '1px solid var(--line)',
